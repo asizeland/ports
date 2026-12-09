@@ -20,6 +20,7 @@ build = '''
 tar xJf linux-6.19.14.tar.xz
 cd linux-6.19.14
 export PATH="/pkg/deps/gcc/usr/bin:/pkg/deps/binutils/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/bc/usr/bin:/pkg/deps/bison/usr/bin:/pkg/deps/flex/usr/bin:/pkg/deps/openssl/usr/bin:/pkg/deps/perl/usr/bin:$PATH"
+export PERL5LIB="/pkg/deps/perl/usr/lib/perl5/5.42.0:/pkg/deps/perl/usr/lib/perl5/5.42.0/x86_64-linux"
 export KBUILD_BUILD_USER=builder KBUILD_BUILD_HOST=yakimo
 export BISON_PKGDATADIR=/pkg/deps/bison/usr/share/bison
 
@@ -39,6 +40,7 @@ scripts/config --set-str LOCALVERSION "-yakimo" --disable LOCALVERSION_AUTO \
     --enable VIRTIO_NET --enable VIRTIO_CONSOLE \
     --enable DRM --enable DRM_FBDEV_EMULATION \
     --module CFG80211 --module MAC80211 \
+    --module IWLWIFI --module IWLMVM \
     --enable UNWINDER_FRAME_POINTER --disable UNWINDER_ORC \
     --disable X86_KERNEL_IBT --disable DEBUG_INFO --disable DEBUG_INFO_BTF \
     --disable MODULE_SIG --disable MODULE_SIG_FORCE --disable MODULE_SIG_ALL \
@@ -52,7 +54,7 @@ for option in MODULES DEVTMPFS DEVTMPFS_MOUNT EXT4_FS BLK_DEV_NVME \
         exit 1
     }
 done
-for option in CFG80211 MAC80211; do
+for option in CFG80211 MAC80211 IWLWIFI IWLMVM; do
     grep -q "^CONFIG_${option}=m$" .config || {
         echo "required kernel option CONFIG_${option}=m is missing" >&2
         exit 1
@@ -63,6 +65,7 @@ make bzImage modules
 install = '''
 cd linux-6.19.14
 export PATH="/pkg/deps/gcc/usr/bin:/pkg/deps/binutils/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/bc/usr/bin:/pkg/deps/bison/usr/bin:/pkg/deps/flex/usr/bin:/pkg/deps/openssl/usr/bin:/pkg/deps/perl/usr/bin:$PATH"
+export PERL5LIB="/pkg/deps/perl/usr/lib/perl5/5.42.0:/pkg/deps/perl/usr/lib/perl5/5.42.0/x86_64-linux"
 KREL=$(make -s kernelrelease)
 
 mkdir -p "$PKGDIR/boot" "$PKGDIR/usr/lib/modules" "$PKGDIR/usr/src"

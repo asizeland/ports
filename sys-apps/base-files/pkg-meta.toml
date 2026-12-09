@@ -1,5 +1,5 @@
 name = "base-files"
-version = "1"
+version = "1.1"
 category = "sys-apps"
 
 [build]
@@ -18,13 +18,15 @@ do
     mkdir -p "$PKGDIR/$dir"
     chmod 0755 "$PKGDIR/$dir"
 done
+ln -s /usr/lib/modules "$PKGDIR/lib/modules"
+ln -s /usr/lib/firmware "$PKGDIR/lib/firmware"
 chmod 0700 "$PKGDIR/root"
 chmod 1777 "$PKGDIR/tmp" "$PKGDIR/var/tmp"
 
 cat > "$PKGDIR/usr/lib/os-release" <<'EOF'
-NAME=Yakimo
-ID=yakimo
-PRETTY_NAME="Yakimo Linux"
+NAME=SoupOS
+ID=soupos
+PRETTY_NAME="SoupOS"
 EOF
 ln -s /usr/lib/os-release "$PKGDIR/etc/os-release"
 ln -s /proc/self/mounts "$PKGDIR/etc/mtab"

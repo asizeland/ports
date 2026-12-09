@@ -1,0 +1,23 @@
+name = "intel-wifi-firmware"
+version = "20261019"
+category = "sys-firmware"
+
+[[source]]
+url = "https://gitlab.com/kernel-firmware/linux-firmware/-/archive/20261019/linux-firmware-20261019.tar.gz"
+sha256 = "1e80b924afc2e78096361d58953a281f6fa8a5f6a7622f9a053004ff9cb9ac09"
+
+[build]
+binary = true
+system = "custom"
+
+[scripts]
+install = '''
+tar xzf linux-firmware-20261019.tar.gz
+cd linux-firmware-20261019
+for file in intel/iwlwifi/iwlwifi-*.ucode intel/iwlwifi/iwlwifi-*.pnvm; do
+    [ -f "$file" ] || continue
+    install -Dm644 "$file" "$PKGDIR/usr/lib/firmware/${file##*/}"
+done
+install -Dm644 LICENSES/LICENCE.iwlwifi_firmware \
+    "$PKGDIR/usr/share/licenses/intel-wifi-firmware/LICENCE.iwlwifi_firmware"
+'''
