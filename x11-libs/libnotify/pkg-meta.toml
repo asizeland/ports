@@ -5,7 +5,7 @@ category = "x11-libs"
 [dependencies]
 link = ["gdk-pixbuf", "glib"]
 runtime = ["glibc", "gdk-pixbuf", "glib"]
-build = ["meson", "ninja", "python3", "pkgconf"]
+build = ["meson", "ninja", "python3", "pkgconf", "linux-headers"]
 
 [[source]]
 url = "https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.9.tar.xz"

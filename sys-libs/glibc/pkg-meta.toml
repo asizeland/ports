@@ -3,7 +3,11 @@ version = "2.43"
 category = "sys-libs"
 
 [dependencies]
-build = ["linux-headers"]
+# glibc's public headers include <linux/*.h>; bind the sanitized UAPI
+# headers for every glibc consumer instead of falling back to a foreign
+# host's /usr/include/linux (which on multiarch hosts needs an unbound
+# triarch asm/ dir).
+runtime = ["linux-headers"]
 
 [[source]]
 url = "https://ftpmirror.gnu.org/gnu/glibc/glibc-2.43.tar.xz"

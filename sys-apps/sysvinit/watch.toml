@@ -1,4 +1,5 @@
 type = "git-tags"
 url = "https://github.com/slicer69/sysvinit.git"
 stable_regex = '^[0-9]+\.[0-9]+$'
-url_template = "https://github.com/slicer69/sysvinit/releases/download/{version}/sysvinit-{version}.tar.xz"
+url_template = "https://github.com/slicer69/sysvinit/archive/refs/tags/{version}.tar.gz"
+filename_template = "sysvinit-{version}.tar.gz"

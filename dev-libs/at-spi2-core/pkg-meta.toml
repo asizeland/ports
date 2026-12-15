@@ -1,5 +1,5 @@
 name = "at-spi2-core"
-version = "2.54.1"
+version = "2.54.2"
 category = "dev-libs"
 
 [dependencies]
@@ -8,8 +8,8 @@ runtime = ["glibc", "glib", "dbus", "libxml2", "libX11", "libXtst", "libXi"]
 build = ["meson", "ninja", "python3", "pkgconf", "gettext", "libxml2", "xorgproto"]
 
 [[source]]
-url = "https://download.gnome.org/sources/at-spi2-core/2.54/at-spi2-core-2.54.1.tar.xz"
-sha256 = "f0729e5c8765feb1969bb6c1fba18afa2582126b0359aa75a173fda1acf93c4c"
+url = "https://download.gnome.org/sources/at-spi2-core/2.54/at-spi2-core-2.54.2.tar.xz"
+sha256 = "510e1760a27ce9ce27a300f116d9b8a7dc8eac1f78714915685833643cb36236"
 
 [build]
 system = "meson"

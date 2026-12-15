@@ -1,5 +1,5 @@
 name = "mako"
-version = "1.3.9"
+version = "1.4.3"
 category = "dev-python"
 
 [dependencies]
@@ -7,19 +7,19 @@ runtime = ["python3", "markupsafe"]
 build = ["python3", "markupsafe"]
 
 [[source]]
-url = "https://files.pythonhosted.org/packages/source/M/Mako/mako-1.3.9.tar.gz"
-sha256 = "b5d65ff3462870feec922dbccf38f6efb44e5714d7b593a656be86663d8600ac"
+url = "https://files.pythonhosted.org/packages/source/M/Mako/mako-1.4.3.tar.gz"
+sha256 = "cd6537fe88d5fec315c55c2f8529bc4ce7a9a352ad7db3eeaa6a66e2dd4ec37a"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xzf mako-1.3.9.tar.gz
+tar xzf mako-1.4.3.tar.gz
 '''
 install = '''
 DEST="$PKGDIR/usr/lib/python3.13/site-packages"
 mkdir -p "$DEST"
-cp -r mako-1.3.9/mako "$DEST/"
+cp -r mako-1.4.3/mako "$DEST/"
 python3 -m compileall -q "$DEST/mako"
 '''

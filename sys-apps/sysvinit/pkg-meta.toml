@@ -7,15 +7,16 @@ link = ["libxcrypt"]
 runtime = ["glibc"]
 
 [[source]]
-url = "https://github.com/slicer69/sysvinit/releases/download/3.15/sysvinit-3.15.tar.xz"
-sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+url = "https://github.com/slicer69/sysvinit/archive/refs/tags/3.15.tar.gz"
+sha256 = "4c1a28d6e97fa656ec70aa736185d72c9b31a6a4fa414f2fddacd61c7d9f47cf"
+filename = "sysvinit-3.15.tar.gz"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf sysvinit-3.15.tar.xz
+tar xzf sysvinit-3.15.tar.gz
 cd sysvinit-3.15
 # Only src/: the top-level Makefile builds man/ first, which needs
 # pod2man (perl pod tools) — deliberately not in the build sandbox. The

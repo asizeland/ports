@@ -1,5 +1,5 @@
 name = "libxkbcommon"
-version = "1.7.0"
+version = "1.13.3"
 category = "x11-libs"
 
 [dependencies]
@@ -8,8 +8,9 @@ runtime = ["glibc", "libxcb", "libxml2", "xkeyboard-config"]
 build = ["meson", "ninja", "python3", "pkgconf", "bison", "flex", "libxml2", "xkeyboard-config", "xorgproto"]
 
 [[source]]
-url = "https://xkbcommon.org/download/libxkbcommon-1.7.0.tar.xz"
-sha256 = "65782f0a10a4b455af9c6baab7040e2f537520caa2ec2092805cdfd36863b247"
+url = "https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.3.tar.gz"
+sha256 = "b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2"
+filename = "libxkbcommon-1.13.3.tar.gz"
 
 [build]
 system = "meson"

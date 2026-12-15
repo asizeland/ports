@@ -1,5 +1,5 @@
 name = "shared-mime-info"
-version = "2.4"
+version = "2.5.1"
 category = "sys-apps"
 
 [dependencies]
@@ -11,9 +11,9 @@ build = ["meson", "ninja", "python3", "pkgconf", "gettext", "libxml2", "linux-he
 operations = ["mime-cache"]
 
 [[source]]
-url = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.4/shared-mime-info-2.4.tar.gz"
-sha256 = "531291d0387eb94e16e775d7e73788d06d2b2fdd8cd2ac6b6b15287593b6a2de"
+url = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz"
+sha256 = "ea248ea157b7fa0165f4fe282c84919fa84c3f175553642f229c8f1ab7539128"
 
 [build]
 system = "meson"
-configure_args = ["-Dupdate-mimedb=false", "-Dbuild-tools=true", "-Dbuild-translations=true", "-Dbuild-tests=false"]
+configure_args = ["-Dupdate-mimedb=false", "-Dbuild-tools=true", "-Dbuild-translations=true", "-Dbuild-tests=false", "-Dbuild-spec=false"]

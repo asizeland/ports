@@ -1,5 +1,5 @@
 name = "libevdev"
-version = "1.13.3"
+version = "1.14.0"
 category = "dev-libs"
 
 [dependencies]
@@ -7,8 +7,8 @@ runtime = ["glibc", "linux-headers"]
 build = ["pkgconf", "linux-headers"]
 
 [[source]]
-url = "https://www.freedesktop.org/software/libevdev/libevdev-1.13.3.tar.xz"
-sha256 = "abf1aace86208eebdd5d3550ffded4c8d73bb405b796d51c389c9d0604cbcfbf"
+url = "https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz"
+sha256 = "5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332"
 
 [build]
 system = "autotools"

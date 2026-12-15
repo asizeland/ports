@@ -17,9 +17,13 @@ system = "custom"
 [scripts]
 build = '''
 tar xJf mdadm-4.4.tar.xz
+extra_cxflags=
+if [ "$(gcc -dumpversion | cut -d. -f1)" -ge 15 ]; then
+    extra_cxflags=-Wno-error=unterminated-string-initialization
+fi
 make -C mdadm-4.4 BINDIR=/usr/sbin CHECK_RUN_DIR=0 \
     COROSYNC=-DNO_COROSYNC DLM=-DNO_DLM \
-    CXFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE -Wno-error=implicit-fallthrough -Wno-error=unterminated-string-initialization" \
+    CXFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE -Wno-error=implicit-fallthrough $extra_cxflags" \
     PKG_CONFIG=/pkg/deps/pkgconf/usr/bin/pkg-config
 '''
 install = '''
