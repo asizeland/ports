@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/"
+regex = 'popt-(1\.[0-9]+)\.tar\.gz'
+stable_regex = '^1\.[0-9]+$'
+url_template = "https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/popt-{version}.tar.gz"

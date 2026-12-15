@@ -1,5 +1,5 @@
 name = "eudev"
-version = "3.2.14"
+version = "3.3.2"
 category = "sys-fs"
 
 # udev without systemd: device enumeration and persistent naming.
@@ -11,23 +11,23 @@ runtime = ["glibc", "util-linux", "kmod"]
 build = ["pkgconf"]
 
 [[source]]
-url = "https://github.com/eudev-project/eudev/releases/download/v3.2.14/eudev-3.2.14.tar.gz"
-sha256 = "8da4319102f24abbf7fff5ce9c416af848df163b29590e666d334cc1927f006f"
+url = "https://github.com/eudev-project/eudev/releases/download/v3.3.2/eudev-3.3.2.tar.gz"
+sha256 = "ccd413076d331ca0e59a33e6f0e1613fba117af7d8a27d34530e88825ba24579"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xzf eudev-3.2.14.tar.gz
-cd eudev-3.2.14
+tar xzf eudev-3.3.2.tar.gz
+cd eudev-3.3.2
 export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
 ./configure --prefix=/usr --sysconfdir=/etc --disable-static \
     --disable-manpages --enable-blkid --enable-kmod
 make
 '''
 install = '''
-make -C eudev-3.2.14 DESTDIR="$PKGDIR" install
+make -C eudev-3.3.2 DESTDIR="$PKGDIR" install
 
 mkdir -p "$PKGDIR/etc/init.d"
 cat > "$PKGDIR/etc/init.d/udev" <<'EOF'

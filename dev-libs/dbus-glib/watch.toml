@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://dbus.freedesktop.org/releases/dbus-glib/"
+regex = 'dbus-glib-(0\.[0-9]+)\.tar\.gz'
+stable_regex = '^0\.[0-9]+$'
+url_template = "https://dbus.freedesktop.org/releases/dbus-glib/dbus-glib-{version}.tar.gz"

@@ -1,26 +1,26 @@
 name = "pkgconf"
-version = "2.3.0"
+version = "3.0.11"
 category = "dev-util"
 
 [dependencies]
 runtime = ["glibc"]
 
 [[source]]
-url = "https://distfiles.ariadne.space/pkgconf/pkgconf-2.3.0.tar.xz"
-sha256 = "3a9080ac51d03615e7c1910a0a2a8df08424892b5f13b0628a204d3fcce0ea8b"
+url = "https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.11.tar.xz"
+sha256 = "d0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf pkgconf-2.3.0.tar.xz
-cd pkgconf-2.3.0
+tar xJf pkgconf-3.0.11.tar.xz
+cd pkgconf-3.0.11
 ./configure --prefix=/usr --disable-static
 make
 '''
 install = '''
-make -C pkgconf-2.3.0 DESTDIR="$PKGDIR" install
+make -C pkgconf-3.0.11 DESTDIR="$PKGDIR" install
 # Everything autotools/meson calls it pkg-config.
 ln -sf pkgconf "$PKGDIR/usr/bin/pkg-config"
 '''

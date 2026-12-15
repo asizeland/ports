@@ -1,5 +1,5 @@
 name = "e2fsprogs"
-version = "1.47.2"
+version = "1.47.4"
 category = "sys-fs"
 
 # mkfs.ext4/e2fsck/tune2fs/resize2fs — needed to make and check the
@@ -11,21 +11,21 @@ runtime = ["glibc", "util-linux"]
 build = ["pkgconf"]
 
 [[source]]
-url = "https://mirrors.edge.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v1.47.2/e2fsprogs-1.47.2.tar.xz"
-sha256 = "08242e64ca0e8194d9c1caad49762b19209a06318199b63ce74ae4ef2d74e63c"
+url = "https://www.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.xz"
+sha256 = "fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf e2fsprogs-1.47.2.tar.xz
+tar xJf e2fsprogs-1.47.4.tar.xz
 mkdir -p e2fs-build
 cd e2fs-build
 export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
 # --disable-libuuid/--disable-libblkid: use util-linux's libraries
 # (bundled copies would collide with util-linux's files in the store).
-../e2fsprogs-1.47.2/configure --prefix=/usr --enable-elf-shlibs \
+../e2fsprogs-1.47.4/configure --prefix=/usr --enable-elf-shlibs \
     --disable-libuuid --disable-uuidd --disable-libblkid \
     CPPFLAGS="-I/pkg/deps/util-linux/usr/include" \
     LDFLAGS="-L/pkg/deps/util-linux/usr/lib -Wl,-rpath,/usr/lib"

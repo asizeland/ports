@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://www.cpan.org/src/5.0/"
+regex = 'perl-(5\.[0-9]+\.[0-9]+)\.tar\.gz'
+stable_regex = '^5\.[0-9]*[02468]\.[0-9]+$'
+url_template = "https://www.cpan.org/src/5.0/perl-{version}.tar.gz"

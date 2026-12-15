@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://archive.xfce.org/src/xfce/xfce4-panel/4.20/"
+regex = 'xfce4-panel-(4\.20\.[0-9]+)\.tar\.bz2'
+stable_regex = '^4\.20\.[0-9]+$'
+url_template = "https://archive.xfce.org/src/xfce/xfce4-panel/4.20/xfce4-panel-{version}.tar.bz2"

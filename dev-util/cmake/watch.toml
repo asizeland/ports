@@ -1,0 +1,5 @@
+type = "git-tags"
+url = "https://github.com/Kitware/CMake.git"
+tag_prefix = "v"
+stable_regex = '^[0-9]+\.[0-9]+\.[0-9]+$'
+url_template = "https://github.com/Kitware/CMake/releases/download/v{version}/cmake-{version}.tar.gz"

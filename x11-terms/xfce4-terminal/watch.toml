@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://archive.xfce.org/src/apps/xfce4-terminal/1.2/"
+regex = 'xfce4-terminal-(1\.2\.[0-9]+)\.tar\.xz'
+stable_regex = '^1\.2\.[0-9]+$'
+url_template = "https://archive.xfce.org/src/apps/xfce4-terminal/1.2/xfce4-terminal-{version}.tar.xz"

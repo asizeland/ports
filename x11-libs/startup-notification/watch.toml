@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://www.freedesktop.org/software/startup-notification/releases/"
+regex = 'startup-notification-(0\.[0-9]+)\.tar\.gz'
+stable_regex = '^0\.[0-9]+$'
+url_template = "https://www.freedesktop.org/software/startup-notification/releases/startup-notification-{version}.tar.gz"

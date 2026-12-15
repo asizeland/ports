@@ -1,5 +1,5 @@
 name = "findutils"
-version = "4.10.0"
+version = "4.11.0"
 category = "sys-apps"
 
 # find/xargs — the build sandbox's shim dispatcher is xargs, and
@@ -8,21 +8,21 @@ category = "sys-apps"
 runtime = ["glibc"]
 
 [[source]]
-url = "https://ftpmirror.gnu.org/gnu/findutils/findutils-4.10.0.tar.xz"
-sha256 = "1387e0b67ff247d2abde998f90dfbf70c1491391a59ddfecb8ae698789f0a4f5"
+url = "https://ftpmirror.gnu.org/gnu/findutils/findutils-4.11.0.tar.xz"
+sha256 = "bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf findutils-4.10.0.tar.xz
-cd findutils-4.10.0
+tar xJf findutils-4.11.0.tar.xz
+cd findutils-4.11.0
 # --without-selinux: none in the tree; the host's libselinux would
 # leak in undeclared (gate-fatal).
 ./configure --prefix=/usr --disable-nls --without-selinux
 make
 '''
 install = '''
-make -C findutils-4.10.0 DESTDIR="$PKGDIR" install
+make -C findutils-4.11.0 DESTDIR="$PKGDIR" install
 '''

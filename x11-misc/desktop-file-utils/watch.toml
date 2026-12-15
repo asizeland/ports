@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://www.freedesktop.org/software/desktop-file-utils/releases/"
+regex = 'desktop-file-utils-([0-9]+\.[0-9]+)\.tar\.xz'
+stable_regex = '^[0-9]+\.[0-9]+$'
+url_template = "https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-{version}.tar.xz"

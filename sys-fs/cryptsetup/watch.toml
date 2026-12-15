@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://cdn.kernel.org/pub/linux/utils/cryptsetup/v2.8/"
+regex = 'cryptsetup-(2\.8\.[0-9]+)\.tar\.xz'
+stable_regex = '^2\.8\.[0-9]+$'
+url_template = "https://cdn.kernel.org/pub/linux/utils/cryptsetup/v2.8/cryptsetup-{version}.tar.xz"

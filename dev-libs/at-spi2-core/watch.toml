@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://download.gnome.org/sources/at-spi2-core/2.54/"
+regex = 'at-spi2-core-(2\.54\.[0-9]+)\.tar\.xz'
+stable_regex = '^2\.54\.[0-9]+$'
+url_template = "https://download.gnome.org/sources/at-spi2-core/2.54/at-spi2-core-{version}.tar.xz"

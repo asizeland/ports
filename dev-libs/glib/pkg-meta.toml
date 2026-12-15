@@ -1,5 +1,5 @@
 name = "glib"
-version = "2.84.3"
+version = "2.84.4"
 category = "dev-libs"
 
 # The GLib/GIO core library — dbus and NetworkManager build on it.
@@ -15,17 +15,17 @@ build = ["meson", "ninja", "python3", "pkgconf"]
 operations = ["glib-schemas"]
 
 [[source]]
-url = "https://download.gnome.org/sources/glib/2.84/glib-2.84.3.tar.xz"
-sha256 = "aa4f87c3225bf57ca85f320888f7484901a17934ca37023c3bd8435a72db863e"
+url = "https://download.gnome.org/sources/glib/2.84/glib-2.84.4.tar.xz"
+sha256 = "8a9ea10943c36fc117e253f80c91e477b673525ae45762942858aef57631bb90"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf glib-2.84.3.tar.xz
+tar xJf glib-2.84.4.tar.xz
 export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
-meson setup glib-2.84.3 glib-build \
+meson setup glib-2.84.4 glib-build \
     --prefix=/usr --libdir=/usr/lib --buildtype=release \
     -Ddefault_library=shared \
     -Dman-pages=disabled -Dtests=false -Dintrospection=disabled \

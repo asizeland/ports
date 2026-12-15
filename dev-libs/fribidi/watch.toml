@@ -1,0 +1,5 @@
+type = "git-tags"
+url = "https://github.com/fribidi/fribidi.git"
+tag_prefix = "v"
+stable_regex = '^[0-9]+\.[0-9]+\.[0-9]+$'
+url_template = "https://github.com/fribidi/fribidi/releases/download/v{version}/fribidi-{version}.tar.xz"

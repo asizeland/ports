@@ -1,5 +1,5 @@
 name = "sysvinit"
-version = "3.14"
+version = "3.15"
 category = "sys-apps"
 
 [dependencies]
@@ -7,16 +7,16 @@ link = ["libxcrypt"]
 runtime = ["glibc"]
 
 [[source]]
-url = "https://github.com/slicer69/sysvinit/releases/download/3.14/sysvinit-3.14.tar.xz"
-sha256 = "c90874b8c054a35991fb8c4d30c443ed1e9b1815ff6165c7b483f558be4e4b53"
+url = "https://github.com/slicer69/sysvinit/releases/download/3.15/sysvinit-3.15.tar.xz"
+sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf sysvinit-3.14.tar.xz
-cd sysvinit-3.14
+tar xJf sysvinit-3.15.tar.xz
+cd sysvinit-3.15
 # Only src/: the top-level Makefile builds man/ first, which needs
 # pod2man (perl pod tools) — deliberately not in the build sandbox. The
 # tree's man-pages package already carries the documentation.
@@ -31,5 +31,5 @@ make -C src \
     SULOGINLIBS="-lcrypt"
 '''
 install = '''
-make -C sysvinit-3.14/src ROOT="$PKGDIR" install
+make -C sysvinit-3.15/src ROOT="$PKGDIR" install
 '''

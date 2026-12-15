@@ -1,10 +1,10 @@
 name = "python3"
-version = "3.13.5"
+version = "3.13.18"
 category = "dev-lang"
 
 [[source]]
-url = "https://www.python.org/ftp/python/3.13.5/Python-3.13.5.tar.xz"
-sha256 = "93e583f243454e6e9e4588ca2c2662206ad961659863277afcdb96801647d640"
+url = "https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz"
+sha256 = "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68"
 
 # Needed to BUILD other packages (meson, glib tooling), not for the
 # runtime system. ensurepip is off: pip is not packaged. ctypes gets
@@ -18,8 +18,8 @@ system = "custom"
 
 [scripts]
 build = '''
-tar xJf Python-3.13.5.tar.xz
-cd Python-3.13.5
+tar xJf Python-3.13.18.tar.xz
+cd Python-3.13.18
 # The optional stdlib modules must not auto-detect the HOST: on foreign
 # roots the read-only host binds expose libreadline/libbz2/liblzma/
 # libsqlite3/ncurses/libgdbm/libuuid, and configure would happily link
@@ -45,7 +45,7 @@ py_cv_module__tkinter=n/a \
 make
 '''
 install = '''
-make -C Python-3.13.5 DESTDIR="$PKGDIR" install
+make -C Python-3.13.18 DESTDIR="$PKGDIR" install
 # Unversioned name for scripts with /usr/bin/python3 shebangs.
 ln -sf python3.13 "$PKGDIR/usr/bin/python3"
 '''

@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://www.freedesktop.org/software/fontconfig/release/"
+regex = 'fontconfig-(2\.[0-9]+\.[0-9]+)\.tar\.xz'
+stable_regex = '^[0-9]+\.[0-9]+\.[0-9]+$'
+url_template = "https://www.freedesktop.org/software/fontconfig/release/fontconfig-{version}.tar.xz"

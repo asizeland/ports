@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://download.gnome.org/sources/gdk-pixbuf/2.42/"
+regex = 'gdk-pixbuf-(2\.42\.[0-9]+)\.tar\.xz'
+stable_regex = '^2\.42\.[0-9]+$'
+url_template = "https://download.gnome.org/sources/gdk-pixbuf/2.42/gdk-pixbuf-{version}.tar.xz"

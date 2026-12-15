@@ -1,5 +1,5 @@
 name = "procps-ng"
-version = "4.0.5"
+version = "4.0.8"
 category = "sys-apps"
 
 # ps/top/free/vmstat — reads /proc, renders via ncurses.
@@ -9,16 +9,16 @@ runtime = ["glibc", "ncurses"]
 build = ["pkgconf"]
 
 [[source]]
-url = "https://downloads.sourceforge.net/project/procps-ng/Production/procps-ng-4.0.5.tar.xz"
-sha256 = "c2e6d193cc78f84cd6ddb72aaf6d5c6a9162f0470e5992092057f5ff518562fa"
+url = "https://downloads.sourceforge.net/project/procps-ng/Production/procps-ng-4.0.8.tar.xz"
+sha256 = "a809a371a568a35d7d827ab585061e0cea344b2967c3af864cfd3d3ba3c2d0b3"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf procps-ng-4.0.5.tar.xz
-cd procps-ng-4.0.5
+tar xJf procps-ng-4.0.8.tar.xz
+cd procps-ng-4.0.8
 export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
 # The tree's ncurses is wide-only (libncursesw, and its pkg-config
 # files are ncursesw.pc); procps's configure probes plain 'ncurses',
@@ -34,5 +34,5 @@ export NCURSES_LIBS="-L/pkg/deps/ncurses/usr/lib -lncursesw"
 make
 '''
 install = '''
-make -C procps-ng-4.0.5 DESTDIR="$PKGDIR" install
+make -C procps-ng-4.0.8 DESTDIR="$PKGDIR" install
 '''

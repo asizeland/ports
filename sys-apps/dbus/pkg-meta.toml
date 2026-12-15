@@ -1,5 +1,5 @@
 name = "dbus"
-version = "1.16.2"
+version = "1.16.6"
 category = "sys-apps"
 
 # Message bus — NetworkManager's IPC backbone. systemd integration
@@ -10,19 +10,19 @@ runtime = ["glibc", "expat"]
 build = ["pkgconf", "meson", "ninja", "python3"]
 
 [[source]]
-url = "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz"
-sha256 = "0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2"
+url = "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.6.tar.xz"
+sha256 = "b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf dbus-1.16.2.tar.xz
+tar xJf dbus-1.16.6.tar.xz
 export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
 # dbus 1.16+ is meson-only. traditional_activation stays on: without
 # systemd, service activation is dbus-daemon's own job.
-meson setup dbus-1.16.2 dbus-build \
+meson setup dbus-1.16.6 dbus-build \
     --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
     --buildtype=release \
     -Druntime_dir=/run \

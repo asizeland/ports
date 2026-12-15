@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://bitmath.org/code/mtdev/"
+regex = 'mtdev-(1\.1\.[0-9]+)\.tar\.bz2'
+stable_regex = '^1\.1\.[0-9]+$'
+url_template = "https://bitmath.org/code/mtdev/mtdev-{version}.tar.bz2"

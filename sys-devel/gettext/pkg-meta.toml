@@ -1,5 +1,5 @@
 name = "gettext"
-version = "0.26"
+version = "1.0"
 category = "sys-devel"
 
 # Message-catalog tooling (msgfmt, xgettext, autopoint) — needed to
@@ -10,8 +10,8 @@ link = ["ncurses", "libxcrypt"]
 runtime = ["glibc", "ncurses", "libxcrypt"]
 
 [[source]]
-url = "https://ftpmirror.gnu.org/gnu/gettext/gettext-0.26.tar.xz"
-sha256 = "d1fb86e260cfe7da6031f94d2e44c0da55903dbae0a2fa0fae78c91ae1b56f00"
+url = "https://ftpmirror.gnu.org/gnu/gettext/gettext-1.0.tar.xz"
+sha256 = "71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7"
 
 [build]
 system = "custom"
@@ -19,8 +19,8 @@ system = "custom"
 [scripts]
 build = '''
 exec 2> "$PWD/.build-stderr.log"
-tar xJf gettext-0.26.tar.xz
-cd gettext-0.26
+tar xJf gettext-1.0.tar.xz
+cd gettext-1.0
 # am_cv_func_iconv_works=yes: skip configure's runtime iconv probe.
 # The probe requires EUC-JP gconv modules, which the seed glibc in the
 # e2e sandbox doesn't carry — a sandbox artifact, not a property of the
@@ -45,5 +45,5 @@ sed -i '/^libasprintf\.la:/,+1s/\$(CXXLINK)/$(LINK)/' \
 make
 '''
 install = '''
-make -C gettext-0.26 DESTDIR="$PKGDIR" install
+make -C gettext-1.0 DESTDIR="$PKGDIR" install
 '''

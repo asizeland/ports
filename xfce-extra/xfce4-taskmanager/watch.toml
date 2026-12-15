@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://archive.xfce.org/src/apps/xfce4-taskmanager/1.6/"
+regex = 'xfce4-taskmanager-(1\.6\.[0-9]+)\.tar\.xz'
+stable_regex = '^1\.6\.[0-9]+$'
+url_template = "https://archive.xfce.org/src/apps/xfce4-taskmanager/1.6/xfce4-taskmanager-{version}.tar.xz"

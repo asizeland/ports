@@ -67,11 +67,12 @@ latest_for() {
     release-regex)
         # Scrape a directory listing / download page: tokenize on the
         # characters that delimit hrefs, extract capture group 1 of the
-        # recipe's regex from each token.
-        regex=$(field regex "$dir/watch.toml")
+        # recipe's regex from each token. Escape '|' so the sed delimiter
+        # cannot collide with a literal '/' or '|' in the recipe regex.
+        regex=$(field regex "$dir/watch.toml" | sed 's/[|]/\\|/g')
         curl -fsSL --retry 3 --retry-all-errors "$url" \
             | tr '"<> ' '\n' \
-            | sed -n -E "s/^.*$regex.*$/\1/p" \
+            | sed -n -E "s|^.*$regex.*$|\1|p" \
             | grep -E "$stable" \
             | sort -uV \
             | tail -n 1
@@ -83,18 +84,28 @@ latest_for() {
     esac
 }
 
-# apply_bump <recipe-dir> <new-version> — fetch the new distfile, hash
-# it, and rewrite the version plus its embedded or external source pin.
+# apply_bump <recipe-dir> <old-version> <new-version> — fetch the new
+# distfile, hash it, and rewrite the version plus its embedded or
+# external source pin and version references in [scripts]/[dkms].
 apply_bump() {
-    dir=$1 new=$2
+    dir=$1 cur=$2 new=$3
     template=$(field url_template "$dir/watch.toml")
     if [ -z "$template" ]; then
         echo "  no url_template in watch.toml; cannot --apply" >&2
         return 1
     fi
+    if [ ! -f "$dir/source.toml" ] &&
+       [ "$(grep -c '^\[\[source\]\]$' "$dir/pkg-meta.toml")" -gt 1 ]; then
+        echo "  multiple [[source]] pins; bump manually" >&2
+        return 1
+    fi
     url=$(printf '%s' "$template" | sed "s/{version}/$new/g")
     tmp=$(mktemp)
-    curl -fsSL "$url" -o "$tmp"
+    if ! curl -fsSL "$url" -o "$tmp" || [ ! -s "$tmp" ]; then
+        echo "  failed to fetch a non-empty distfile from $url" >&2
+        rm -f "$tmp"
+        return 1
+    fi
     sum=$(sha256sum "$tmp" | awk '{print $1}')
     rm -f "$tmp"
 
@@ -127,6 +138,17 @@ apply_bump() {
                 "$dir/pkg-meta.toml"
         fi
     fi
+
+    esc_cur=$(printf '%s' "$cur" | sed 's/[.[\*^$()+?{}|\\]/\\&/g')
+    esc_new=$(printf '%s' "$new" | sed 's/[&|\\]/\\&/g')
+    sed -i \
+        -e "/^\[scripts\]/,/^\[[a-z]/ {
+            /^[[:space:]]*#/! s/\\b$esc_cur\\b/$esc_new/g
+        }" \
+        -e "/^\[dkms\]/,/^\[/ {
+            s/^version = .*/version = \"$new\"/
+        }" \
+        "$dir/pkg-meta.toml"
 }
 
 status=0
@@ -150,8 +172,11 @@ for wt in "$PORTS"/*/*/watch.toml; do
     else
         echo "$name $cur -> $latest"
         if [ "$APPLY" = 1 ]; then
-            apply_bump "$dir" "$latest"
-            echo "  bumped"
+            if apply_bump "$dir" "$cur" "$latest"; then
+                echo "  bumped"
+            else
+                status=1
+            fi
         fi
     fi
 done

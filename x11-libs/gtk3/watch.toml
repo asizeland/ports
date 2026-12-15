@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://download.gnome.org/sources/gtk+/3.24/"
+regex = 'gtk\+-(3\.24\.[0-9]+)\.tar\.xz'
+stable_regex = '^3\.24\.[0-9]+$'
+url_template = "https://download.gnome.org/sources/gtk+/3.24/gtk+-{version}.tar.xz"

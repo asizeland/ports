@@ -1,25 +1,25 @@
 name = "git"
-version = "2.50.1"
+version = "2.56.1"
 category = "dev-vcs"
 
 # NO_PERL keeps the perl helper scripts (send-email, add--interactive)
-# out until perl is packaged; core git — clone/fetch/push over https,
-# commit, log — is C and unaffected.
+# and NO_RUST the optional Rust subsystem out until those toolchains are
+# packaged; core git — clone/fetch/push over https, commit, log — is C.
 [dependencies]
 link = ["curl", "zlib", "openssl", "expat"]
 runtime = ["glibc", "curl", "zlib", "openssl", "expat", "ca-certificates"]
 
 [[source]]
-url = "https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.50.1.tar.xz"
-sha256 = "7e3e6c36decbd8f1eedd14d42db6674be03671c2204864befa2a41756c5c8fc4"
+url = "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz"
+sha256 = "f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf git-2.50.1.tar.xz
-cd git-2.50.1
+tar xJf git-2.56.1.tar.xz
+cd git-2.56.1
 # No ./configure needed: git's Makefile takes everything as variables.
 # All dep -I/-L are explicit: config scripts (curl-config) report their
 # final /usr prefix, useless inside the sandbox where deps live at
@@ -27,7 +27,7 @@ cd git-2.50.1
 # Makefile tracks flags (GIT-CFLAGS) and rebuilds the world on any
 # change — an install phase with different flags recompiles everything.
 make prefix=/usr \
-    NO_PERL=1 NO_TCLTK=1 NO_GETTEXT=1 NO_PYTHON=1 \
+    NO_PERL=1 NO_RUST=1 NO_TCLTK=1 NO_GETTEXT=1 NO_PYTHON=1 \
     CURL_CONFIG=/pkg/deps/curl/usr/bin/curl-config \
     OPENSSL_LIBDIR=/pkg/deps/openssl/usr/lib \
     CFLAGS="-O2 -I/pkg/deps/curl/usr/include -I/pkg/deps/zlib/usr/include -I/pkg/deps/expat/usr/include -I/pkg/deps/openssl/usr/include" \
@@ -36,8 +36,8 @@ make prefix=/usr \
 install = '''
 # Flags must match the build phase exactly (see build: GIT-CFLAGS
 # tracking rebuilds on any flag change).
-make -C git-2.50.1 prefix=/usr DESTDIR="$PKGDIR" \
-    NO_PERL=1 NO_TCLTK=1 NO_GETTEXT=1 NO_PYTHON=1 \
+make -C git-2.56.1 prefix=/usr DESTDIR="$PKGDIR" \
+    NO_PERL=1 NO_RUST=1 NO_TCLTK=1 NO_GETTEXT=1 NO_PYTHON=1 \
     CURL_CONFIG=/pkg/deps/curl/usr/bin/curl-config \
     OPENSSL_LIBDIR=/pkg/deps/openssl/usr/lib \
     CFLAGS="-O2 -I/pkg/deps/curl/usr/include -I/pkg/deps/zlib/usr/include -I/pkg/deps/expat/usr/include -I/pkg/deps/openssl/usr/include" \

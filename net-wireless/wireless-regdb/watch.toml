@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://www.kernel.org/pub/software/network/wireless-regdb/"
+regex = 'wireless-regdb-([0-9.]+)\.tar\.xz'
+stable_regex = '^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$'
+url_template = "https://www.kernel.org/pub/software/network/wireless-regdb/wireless-regdb-{version}.tar.xz"

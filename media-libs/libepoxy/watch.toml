@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://download.gnome.org/sources/libepoxy/1.5/"
+regex = 'libepoxy-(1\.5\.[0-9]+)\.tar\.xz'
+stable_regex = '^1\.5\.[0-9]+$'
+url_template = "https://download.gnome.org/sources/libepoxy/1.5/libepoxy-{version}.tar.xz"

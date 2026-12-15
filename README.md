@@ -211,8 +211,13 @@ ports/watch.sh --apply   # bump version + embedded or legacy source pin
 
 walks the tree and reports (or applies) available updates — the same
 role Debian's `uscan` plays for `debian/watch`. `--apply` fetches the
-new distfile to compute its hash, so a bump is a complete, reviewable
-tree change that flows through the normal attestation path.
+new distfile to compute its hash and rewrites exact occurrences of the
+old version in `[scripts]` and `[dkms] version` so hardcoded untar/cd
+paths follow the bump. Recipes with multiple `[[source]]` pins are
+refused by `--apply` and must be bumped by hand. Every bump is a
+complete, reviewable tree change that flows through the normal
+attestation path; always verify bumped recipes with `pkg build` or
+`pkg install` before publishing.
 
 `watch.toml` is flat TOML:
 
@@ -226,8 +231,11 @@ url_template = "https://zlib.net/fossils/zlib-{version}.tar.gz"
 filename_template = "..."             # optional staged-distfile name
 ```
 
-Two recipes intentionally have **no** watch.toml: `sqlite` (its archive
-URL uses a concatenated version form — 3.45.3 → 3450300 — that a regex
-poll can't map back without a transform hook) and `discord` (the vendor
-deletes old tarballs and publishes no version listing; the pin there is
-expiry-prone by nature and must be bumped by hand).
+Keep `stable_regex` anchored (`^...$`) so release candidates, nightly
+tags, and non-version tags are excluded. Three recipes intentionally
+have **no** watch.toml: `sqlite` (its archive URL uses a concatenated
+version form — 3.45.3 → 3450300 — that a regex poll can't map back
+without a transform hook), `discord` (the vendor deletes old tarballs
+and publishes no version listing; the pin there is expiry-prone by
+nature and must be bumped by hand), and `openssh` (portable releases
+use a `10.6p2` suffix that is not a valid Yakimo `Version`).

@@ -1,21 +1,21 @@
 name = "openssl"
-version = "3.5.2"
+version = "3.5.10"
 category = "dev-libs"
 
 [dependencies]
 runtime = ["glibc"]
 
 [[source]]
-url = "https://github.com/openssl/openssl/releases/download/openssl-3.5.2/openssl-3.5.2.tar.gz"
-sha256 = "c53a47e5e441c930c3928cf7bf6fb00e5d129b630e0aa873b08258656e7345ec"
+url = "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz"
+sha256 = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xzf openssl-3.5.2.tar.gz
-cd openssl-3.5.2
+tar xzf openssl-3.5.10.tar.gz
+cd openssl-3.5.10
 # Configure is perl (the sandbox farm provides it as a build tool).
 # --openssldir=/etc/ssl matches where ca-certificates installs.
 # --libdir=lib: the linux-x86_64 target defaults to lib64, but the
@@ -25,5 +25,5 @@ cd openssl-3.5.2
 make
 '''
 install = '''
-make -C openssl-3.5.2 DESTDIR="$PKGDIR" install_sw
+make -C openssl-3.5.10 DESTDIR="$PKGDIR" install_sw
 '''

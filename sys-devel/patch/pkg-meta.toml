@@ -1,5 +1,5 @@
 name = "patch"
-version = "2.8"
+version = "2.8.1"
 category = "sys-devel"
 
 # Applies unified diffs — the recipe-authoring and package-patching
@@ -9,19 +9,19 @@ category = "sys-devel"
 runtime = ["glibc"]
 
 [[source]]
-url = "https://ftpmirror.gnu.org/gnu/patch/patch-2.8.tar.xz"
-sha256 = "f87cee69eec2b4fcbf60a396b030ad6aa3415f192aa5f7ee84cad5e11f7f5ae3"
+url = "https://ftpmirror.gnu.org/gnu/patch/patch-2.8.1.tar.xz"
+sha256 = "3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf patch-2.8.tar.xz
-cd patch-2.8
+tar xJf patch-2.8.1.tar.xz
+cd patch-2.8.1
 ./configure --prefix=/usr --disable-nls
 make
 '''
 install = '''
-make -C patch-2.8 DESTDIR="$PKGDIR" install
+make -C patch-2.8.1 DESTDIR="$PKGDIR" install
 '''

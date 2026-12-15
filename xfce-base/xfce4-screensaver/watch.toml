@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://archive.xfce.org/src/apps/xfce4-screensaver/4.20/"
+regex = 'xfce4-screensaver-(4\.20\.[0-9]+)\.tar\.xz'
+stable_regex = '^4\.20\.[0-9]+$'
+url_template = "https://archive.xfce.org/src/apps/xfce4-screensaver/4.20/xfce4-screensaver-{version}.tar.xz"

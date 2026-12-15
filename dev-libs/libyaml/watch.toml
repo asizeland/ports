@@ -1,0 +1,5 @@
+type = "git-tags"
+url = "https://github.com/yaml/libyaml.git"
+tag_prefix = ""
+stable_regex = '^[0-9]+\.[0-9]+\.[0-9]+$'
+url_template = "https://github.com/yaml/libyaml/releases/download/{version}/yaml-{version}.tar.gz"

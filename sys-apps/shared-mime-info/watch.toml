@@ -1,0 +1,5 @@
+type = "git-tags"
+url = "https://gitlab.freedesktop.org/xdg/shared-mime-info.git"
+tag_prefix = ""
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/{version}/shared-mime-info-{version}.tar.gz"

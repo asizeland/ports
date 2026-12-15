@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://download.gnome.org/sources/libwnck/43/"
+regex = 'libwnck-(43\.[0-9]+)\.tar\.xz'
+stable_regex = '^43\.[0-9]+$'
+url_template = "https://download.gnome.org/sources/libwnck/43/libwnck-{version}.tar.xz"

@@ -1,5 +1,5 @@
 name = "meson"
-version = "1.8.2"
+version = "1.12.1"
 category = "dev-util"
 
 # Pure Python: the package is the mesonbuild/ module tree plus a thin
@@ -9,20 +9,20 @@ runtime = ["glibc", "python3"]
 build = ["python3"]
 
 [[source]]
-url = "https://github.com/mesonbuild/meson/releases/download/1.8.2/meson-1.8.2.tar.gz"
-sha256 = "c105816d8158c76b72adcb9ff60297719096da7d07f6b1f000fd8c013cd387af"
+url = "https://github.com/mesonbuild/meson/releases/download/1.12.1/meson-1.12.1.tar.gz"
+sha256 = "ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xzf meson-1.8.2.tar.gz
+tar xzf meson-1.12.1.tar.gz
 '''
 install = '''
 mkdir -p "$PKGDIR/usr/lib/meson" "$PKGDIR/usr/bin"
-cp -r meson-1.8.2/mesonbuild "$PKGDIR/usr/lib/meson/"
-cp meson-1.8.2/meson.py "$PKGDIR/usr/lib/meson/"
+cp -r meson-1.12.1/mesonbuild "$PKGDIR/usr/lib/meson/"
+cp meson-1.12.1/meson.py "$PKGDIR/usr/lib/meson/"
 cat > "$PKGDIR/usr/bin/meson" <<'EOF'
 #!/bin/sh
 # Relocatable wrapper: meson.py is found relative to this script, so it

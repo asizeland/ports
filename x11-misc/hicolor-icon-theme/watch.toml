@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://icon-theme.freedesktop.org/releases/"
+regex = 'hicolor-icon-theme-(0\.[0-9]+)\.tar\.xz'
+stable_regex = '^0\.[0-9]+$'
+url_template = "https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-{version}.tar.xz"

@@ -1,5 +1,5 @@
 name = "iproute2"
-version = "6.15.0"
+version = "6.19.0"
 category = "sys-apps"
 
 # ip/ss/tc — the network configuration toolkit. tc needs bison+flex
@@ -8,16 +8,16 @@ category = "sys-apps"
 runtime = ["glibc"]
 
 [[source]]
-url = "https://mirrors.edge.kernel.org/pub/linux/utils/net/iproute2/iproute2-6.15.0.tar.xz"
-sha256 = "8041854a882583ad5263466736c9c8c68c74b1a35754ab770d23343f947528fb"
+url = "https://www.kernel.org/pub/linux/utils/net/iproute2/iproute2-6.19.0.tar.xz"
+sha256 = "9332213d35480b647086a70c302de8568de83455a98774d35de216c4ce191006"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf iproute2-6.15.0.tar.xz
-cd iproute2-6.15.0
+tar xJf iproute2-6.19.0.tar.xz
+cd iproute2-6.19.0
 ./configure
 # No Berkeley DB or SELinux in the tree: arpd and ss's selinux support
 # would otherwise link the HOST's libdb/libselinux through the read-only
@@ -30,5 +30,5 @@ sed -i -e 's/^HAVE_BERKELEY_DB.*/HAVE_BERKELEY_DB=n/' \
 make PREFIX=/usr SBINDIR=/usr/sbin
 '''
 install = '''
-make -C iproute2-6.15.0 DESTDIR="$PKGDIR" PREFIX=/usr SBINDIR=/usr/sbin install
+make -C iproute2-6.19.0 DESTDIR="$PKGDIR" PREFIX=/usr SBINDIR=/usr/sbin install
 '''

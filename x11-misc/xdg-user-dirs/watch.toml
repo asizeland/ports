@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://user-dirs.freedesktop.org/releases/"
+regex = 'xdg-user-dirs-(0\.[0-9]+)\.tar\.gz'
+stable_regex = '^0\.[0-9]+$'
+url_template = "https://user-dirs.freedesktop.org/releases/xdg-user-dirs-{version}.tar.gz"

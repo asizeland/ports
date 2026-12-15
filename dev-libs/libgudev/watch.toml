@@ -1,0 +1,4 @@
+type = "git-tags"
+url = "https://gitlab.gnome.org/GNOME/libgudev.git"
+stable_regex = '^[0-9]+$'
+url_template = "https://download.gnome.org/sources/libgudev/{version}/libgudev-{version}.tar.xz"

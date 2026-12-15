@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://invisible-island.net/archives/xterm/"
+regex = 'xterm-([0-9]+)\.tgz'
+stable_regex = '^[0-9]+$'
+url_template = "https://invisible-island.net/archives/xterm/xterm-{version}.tgz"

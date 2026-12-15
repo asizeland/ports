@@ -1,5 +1,5 @@
 name = "util-linux"
-version = "2.41.1"
+version = "2.42.4"
 category = "sys-apps"
 
 # The system tool kit: mount/blkid/fdisk/dmesg and the libuuid,
@@ -13,16 +13,16 @@ runtime = ["glibc", "ncurses", "zlib"]
 build = ["pkgconf"]
 
 [[source]]
-url = "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.41/util-linux-2.41.1.tar.xz"
-sha256 = "be9ad9a276f4305ab7dd2f5225c8be1ff54352f565ff4dede9628c1aaa7dec57"
+url = "https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz"
+sha256 = "fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf util-linux-2.41.1.tar.xz
-cd util-linux-2.41.1
+tar xJf util-linux-2.42.4.tar.xz
+cd util-linux-2.42.4
 # Upstream 711bda144156: keep the compound-literal comma out of glibc's
 # C23 bsearch macro argument parser.
 sed -i 's/bsearch(&(struct pollfd){\.fd = fd,}, local/bsearch((\&(struct pollfd){.fd = fd,}), local/' \
@@ -51,5 +51,5 @@ export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
 make
 '''
 install = '''
-make -C util-linux-2.41.1 DESTDIR="$PKGDIR" install
+make -C util-linux-2.42.4 DESTDIR="$PKGDIR" install
 '''

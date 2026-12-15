@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://sourceforge.net/projects/libpng/files/libpng16/"
+regex = 'libpng16/(1\.6\.[0-9]+)/'
+stable_regex = '^1\.6\.[0-9]+$'
+url_template = "https://downloads.sourceforge.net/project/libpng/libpng16/{version}/libpng-{version}.tar.xz"

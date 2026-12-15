@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://pypi.org/simple/markupsafe/"
+regex = '[Mm]arkup[Ss]afe-([0-9.]+)\.tar\.gz'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://files.pythonhosted.org/packages/source/M/MarkupSafe/markupsafe-{version}.tar.gz"
