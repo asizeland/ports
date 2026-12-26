@@ -67,6 +67,7 @@ make
 '''
 install = '''
 make -C gcc-build DESTDIR="$PKGDIR" install
+ln -s gcc "$PKGDIR/usr/bin/cc"
 # x86_64 gcc installs its target runtime libs (libgcc_s, libstdc++,
 # libgomp, ...) to usr/lib64 even with --disable-multilib, but the
 # packaged loader's compiled-in default search path is /usr/lib. Merge

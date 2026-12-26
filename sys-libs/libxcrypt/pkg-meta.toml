@@ -16,6 +16,8 @@ system = "custom"
 build = '''
 tar xJf libxcrypt-4.4.38.tar.xz
 cd libxcrypt-4.4.38
+sed -i 's/strchr ((const char \*) intbuf->retval/strchr ((char *) intbuf->retval/' \
+    lib/crypt-gost-yescrypt.c
 ./configure --prefix=/usr --disable-static
 make
 '''
