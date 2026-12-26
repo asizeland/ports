@@ -1,5 +1,5 @@
 name = "thunar"
-version = "4.20.10"
+version = "4.20.11"
 category = "xfce-base"
 
 [dependencies]
@@ -11,8 +11,8 @@ build = ["pkgconf", "gettext", "xorgproto", "linux-headers"]
 operations = ["icon-cache", "desktop-database"]
 
 [[source]]
-url = "https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.10.tar.bz2"
-sha256 = "a5a32b51028dc821155e44cdec025fe70398bae193c619ae6ba8b1babf6f49f1"
+url = "https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.11.tar.bz2"
+sha256 = "fcd1f843f2d7eb3b0cd78dbf08fde6ce7f3b637472ed48a091a865e44b799c89"
 
 [build]
 system = "autotools"

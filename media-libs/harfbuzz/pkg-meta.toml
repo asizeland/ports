@@ -1,15 +1,15 @@
 name = "harfbuzz"
-version = "10.4.0"
+version = "15.2.0"
 category = "media-libs"
 
 [dependencies]
-link = ["glib", "freetype"]
-runtime = ["glibc", "glib", "freetype"]
+link = ["glib", "freetype", "libpng", "zlib"]
+runtime = ["glibc", "glib", "freetype", "libpng", "zlib"]
 build = ["meson", "ninja", "python3", "pkgconf"]
 
 [[source]]
-url = "https://github.com/harfbuzz/harfbuzz/releases/download/10.4.0/harfbuzz-10.4.0.tar.xz"
-sha256 = "480b6d25014169300669aa1fc39fb356c142d5028324ea52b3a27648b9beaad8"
+url = "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz"
+sha256 = "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb"
 
 [build]
 system = "meson"

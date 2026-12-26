@@ -5,13 +5,14 @@ category = "games-misc"
 [[source]]
 url = "https://github.com/mpereira/tty-solitaire/archive/refs/tags/v1.4.1.tar.gz"
 sha256 = "8eb536a87f0586e1f057a3aa05256df34cbd92a3e22545d1df2f945e27d89db2"
-# GitHub's auto-archive basename (v1.4.1.tar.gz) is ambiguous; the tree
-# stages it under a package-qualified name instead.
 filename = "tty-solitaire-1.4.1.tar.gz"
+# GitHub's auto-archive basename (v1.3.1.tar.gz) is ambiguous; the tree
+# stages it under a package-qualified name instead.
 
 [dependencies]
 link = ["ncurses"]
 runtime = ["glibc", "ncurses"]
+build = ["gcc", "linux-headers"]
 
 [build]
 system = "custom"
@@ -24,7 +25,7 @@ build = '''
 tar xzf tty-solitaire-1.4.1.tar.gz
 cd tty-solitaire-1.4.1
 make CC=cc \
-    CFLAGS="-O2 -std=c99 -fcommon -I/pkg/deps/ncurses/usr/include" \
+    CFLAGS="-O2 -std=c99 -fcommon -I/pkg/deps/linux-headers/usr/include -I/pkg/deps/ncurses/usr/include" \
     LDFLAGS="-L/pkg/deps/ncurses/usr/lib -Wl,-rpath,/usr/lib -lncursesw"
 '''
 install = '''

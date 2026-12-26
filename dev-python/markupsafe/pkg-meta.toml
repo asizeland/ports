@@ -1,5 +1,5 @@
 name = "markupsafe"
-version = "3.0.2"
+version = "3.0.4"
 category = "dev-python"
 
 [dependencies]
@@ -7,19 +7,19 @@ runtime = ["python3"]
 build = ["python3"]
 
 [[source]]
-url = "https://files.pythonhosted.org/packages/source/M/MarkupSafe/markupsafe-3.0.2.tar.gz"
-sha256 = "ee55d3edf80167e48ea11a923c7386f4669df67d7994554387f84e7d8b0a2bf0"
+url = "https://files.pythonhosted.org/packages/source/M/MarkupSafe/markupsafe-3.0.4.tar.gz"
+sha256 = "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xzf markupsafe-3.0.2.tar.gz
+tar xzf markupsafe-3.0.4.tar.gz
 '''
 install = '''
 DEST="$PKGDIR/usr/lib/python3.13/site-packages"
 mkdir -p "$DEST"
-cp -r markupsafe-3.0.2/src/markupsafe "$DEST/"
+cp -r markupsafe-3.0.4/src/markupsafe "$DEST/"
 python3 -m compileall -q "$DEST/markupsafe"
 '''

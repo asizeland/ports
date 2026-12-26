@@ -1,5 +1,5 @@
 name = "libpng"
-version = "1.6.47"
+version = "1.6.59"
 category = "media-libs"
 
 [dependencies]
@@ -8,8 +8,8 @@ runtime = ["glibc", "zlib"]
 build = ["pkgconf"]
 
 [[source]]
-url = "https://download.sourceforge.net/libpng/libpng-1.6.47.tar.xz"
-sha256 = "b213cb381fbb1175327bd708a77aab708a05adde7b471bc267bd15ac99893631"
+url = "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz"
+sha256 = "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
 
 [build]
 system = "autotools"

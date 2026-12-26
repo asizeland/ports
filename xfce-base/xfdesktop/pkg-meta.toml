@@ -1,5 +1,5 @@
 name = "xfdesktop"
-version = "4.20.2"
+version = "4.20.3"
 category = "xfce-base"
 
 [dependencies]
@@ -11,8 +11,8 @@ build = ["pkgconf", "gettext", "xorgproto", "linux-headers", "python3"]
 operations = ["icon-cache", "desktop-database"]
 
 [[source]]
-url = "https://archive.xfce.org/src/xfce/xfdesktop/4.20/xfdesktop-4.20.2.tar.bz2"
-sha256 = "1d9bd76015fb6e9aca05e73cd998c7c66ed4fc8c10b626e08fc2eb7c39df3f7b"
+url = "https://archive.xfce.org/src/xfce/xfdesktop/4.20/xfdesktop-4.20.3.tar.bz2"
+sha256 = "165a986bb2f6efa25a3829f01ab6e9e92fe1b82dad141844adc18eb05f8d5c38"
 
 [build]
 system = "autotools"

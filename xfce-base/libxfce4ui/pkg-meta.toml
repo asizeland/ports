@@ -1,5 +1,5 @@
 name = "libxfce4ui"
-version = "4.20.2"
+version = "4.20.3"
 category = "xfce-base"
 
 [dependencies]
@@ -11,8 +11,8 @@ build = ["pkgconf", "gettext", "xorgproto", "linux-headers"]
 operations = ["icon-cache", "desktop-database"]
 
 [[source]]
-url = "https://archive.xfce.org/src/xfce/libxfce4ui/4.20/libxfce4ui-4.20.2.tar.bz2"
-sha256 = "5d3d67b1244a10cee0e89b045766c05fe1035f7938f0410ac6a3d8222b5df907"
+url = "https://archive.xfce.org/src/xfce/libxfce4ui/4.20/libxfce4ui-4.20.3.tar.bz2"
+sha256 = "86cd6de5d2096887115dbe1e3fb1f678566f577f3393e6788f17e90eef91b620"
 
 [build]
 system = "autotools"

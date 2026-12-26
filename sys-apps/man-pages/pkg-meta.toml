@@ -1,13 +1,13 @@
 name = "man-pages"
-version = "6.20"
+version = "6.21"
 category = "sys-apps"
 
 [dependencies]
 runtime = ["glibc"]
 
 [[source]]
-url = "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.20.tar.xz"
-sha256 = "180f0d16a2142dd9671760ac0afeadcc25e861f695eb420293e1206a87ca083f"
+url = "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.21.tar.xz"
+sha256 = "074b40760c7cf9ad5c8c26e92616435d433870a5d78cbaf6269aeea11b833aa6"
 
 [build]
 system = "custom"
@@ -16,8 +16,8 @@ system = "custom"
 build = '''
 # Data-only package: the build phase is just the unpack (a package
 # with nothing to compile still goes through the phase pipeline).
-tar xJf man-pages-6.20.tar.xz
+tar xJf man-pages-6.21.tar.xz
 '''
 install = '''
-make -R -C man-pages-6.20 install prefix=/usr DESTDIR="$PKGDIR"
+make -R -C man-pages-6.21 install prefix=/usr DESTDIR="$PKGDIR"
 '''

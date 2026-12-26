@@ -7,8 +7,8 @@ category = "dev-libs"
 # bound at /pkg/deps and put on PATH by the build script; they are NOT
 # runtime deps.
 [dependencies]
-link = ["libffi", "pcre2", "zlib"]
-runtime = ["glibc", "libffi", "pcre2", "zlib"]
+link = ["libffi", "pcre2", "zlib", "elfutils"]
+runtime = ["glibc", "libffi", "pcre2", "zlib", "elfutils"]
 build = ["meson", "ninja", "python3", "pkgconf"]
 
 [hooks]

@@ -20,8 +20,10 @@ tar xJf psmisc-23.7.tar.xz
 cd psmisc-23.7
 ./configure --prefix=/usr --disable-static --disable-nls \
     --disable-selinux --disable-apparmor \
+    ac_cv_lib_tinfo=no ac_cv_lib_tinfo_tgetent=no \
     CPPFLAGS="-I/pkg/deps/ncurses/usr/include" \
-    LDFLAGS="-L/pkg/deps/ncurses/usr/lib -Wl,-rpath,/usr/lib"
+    LDFLAGS="-L/pkg/deps/ncurses/usr/lib -Wl,-rpath,/usr/lib" \
+    LIBS="-lncursesw"
 make
 '''
 install = '''

@@ -1,5 +1,5 @@
 name = "xorg-server"
-version = "21.1.18"
+version = "21.1.26"
 category = "x11-base"
 
 [dependencies]
@@ -8,8 +8,8 @@ runtime = ["glibc", "libXau", "libXdmcp", "libxcb", "libXfont2", "pixman", "libx
 build = ["meson", "ninja", "python3", "pkgconf", "xorgproto", "xtrans", "bison", "flex", "xkbcomp", "mesa"]
 
 [[source]]
-url = "https://www.x.org/releases/individual/xserver/xorg-server-21.1.18.tar.xz"
-sha256 = "c878d1930d87725d4a5bf498c24f4be8130d5b2646a9fd0f2994deff90116352"
+url = "https://www.x.org/releases/individual/xserver/xorg-server-21.1.26.tar.xz"
+sha256 = "c8609f9cdafde14de7ec7cb406dac9507add1d536df8d3c3e3d3d9c1cd864066"
 
 [build]
 system = "meson"

@@ -5,7 +5,7 @@ category = "x11-libs"
 [dependencies]
 link = ["at-spi2-core", "cairo", "gdk-pixbuf", "glib", "pango", "fribidi", "fontconfig", "harfbuzz", "freetype", "libepoxy", "libxkbcommon", "libX11", "libXext", "libXrender", "libXi", "libXfixes", "libXcursor", "libXdamage", "libXcomposite", "libXrandr", "libXinerama", "libXtst"]
 runtime = ["glibc", "at-spi2-core", "cairo", "gdk-pixbuf", "glib", "pango", "fribidi", "fontconfig", "harfbuzz", "freetype", "libepoxy", "libxkbcommon", "libX11", "libXext", "libXrender", "libXi", "libXfixes", "libXcursor", "libXdamage", "libXcomposite", "libXrandr", "libXinerama", "libXtst", "shared-mime-info", "hicolor-icon-theme"]
-build = ["meson", "ninja", "python3", "pkgconf", "gettext", "xorgproto"]
+build = ["meson", "ninja", "python3", "pkgconf", "gettext", "xorgproto", "linux-headers"]
 
 [hooks]
 operations = ["icon-cache", "glib-schemas"]

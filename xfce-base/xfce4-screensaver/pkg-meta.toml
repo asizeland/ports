@@ -1,5 +1,5 @@
 name = "xfce4-screensaver"
-version = "4.20.2"
+version = "4.20.3"
 category = "xfce-base"
 
 [dependencies]
@@ -11,8 +11,8 @@ build = ["meson", "ninja", "python3", "pkgconf", "gettext", "xorgproto"]
 operations = ["icon-cache", "desktop-database"]
 
 [[source]]
-url = "https://archive.xfce.org/src/apps/xfce4-screensaver/4.20/xfce4-screensaver-4.20.2.tar.xz"
-sha256 = "5032f60a31df5e50a80512e301b595be5ea6a6bd762cdd95cacc24cbd29a01d7"
+url = "https://archive.xfce.org/src/apps/xfce4-screensaver/4.20/xfce4-screensaver-4.20.3.tar.xz"
+sha256 = "d7b2f68ce2512367e1d63333a571bc426938c315241bb9c611ab733ce0e002f0"
 
 [build]
 system = "meson"

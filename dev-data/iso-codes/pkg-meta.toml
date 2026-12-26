@@ -1,13 +1,13 @@
 name = "iso-codes"
-version = "4.18.0"
+version = "4.20.1"
 category = "dev-data"
 
 [dependencies]
-build = ["gettext"]
+build = ["meson", "ninja", "python3", "gettext"]
 
 [[source]]
-url = "https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.18.0/iso-codes-v4.18.0.tar.gz"
-sha256 = "511f67bf4b51aa77f17c45adbff533242b50f1e370fe49a5706b6341902fac87"
+url = "https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz"
+sha256 = "2d7d9f6084ab9ce6c534ce71a3dd5144b6e474f3c97616459a88f73f44a64bff"
 
 [build]
-system = "autotools"
+system = "meson"

@@ -1,0 +1,28 @@
+name = "nano"
+version = "9.4"
+category = "app-misc"
+
+[dependencies]
+link = ["ncurses"]
+runtime = ["glibc", "ncurses"]
+
+[[source]]
+url = "https://ftpmirror.gnu.org/gnu/nano/nano-9.4.tar.xz"
+sha256 = "f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xJf nano-9.4.tar.xz
+cd nano-9.4
+ac_cv_lib_tinfow_tgoto=no ac_cv_lib_tinfo_tgoto=no \
+./configure --prefix=/usr --disable-nls \
+    CPPFLAGS="-I/pkg/deps/ncurses/usr/include" \
+    LDFLAGS="-L/pkg/deps/ncurses/usr/lib -Wl,-rpath,/usr/lib"
+make
+'''
+install = '''
+make -C nano-9.4 DESTDIR="$PKGDIR" install
+'''
