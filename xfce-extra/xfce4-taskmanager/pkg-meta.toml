@@ -1,5 +1,5 @@
 name = "xfce4-taskmanager"
-version = "1.6.0"
+version = "1.6.1"
 category = "xfce-extra"
 
 [dependencies]
@@ -11,8 +11,8 @@ build = ["meson", "ninja", "python3", "pkgconf", "gettext", "xorgproto"]
 operations = ["icon-cache", "desktop-database"]
 
 [[source]]
-url = "https://archive.xfce.org/src/apps/xfce4-taskmanager/1.6/xfce4-taskmanager-1.6.0.tar.xz"
-sha256 = "29bdc7840ab8b9025f6c0e456a83a31090d1c9fd9e26b359baa4a4010cfb0b90"
+url = "https://archive.xfce.org/src/apps/xfce4-taskmanager/1.6/xfce4-taskmanager-1.6.1.tar.xz"
+sha256 = "cb219f564d32280beeccb2f8b76455e651e06769840d3804aa4818c21a4d76ab"
 
 [build]
 system = "meson"

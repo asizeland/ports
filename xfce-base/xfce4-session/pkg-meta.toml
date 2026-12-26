@@ -1,5 +1,5 @@
 name = "xfce4-session"
-version = "4.20.4"
+version = "4.20.5"
 category = "xfce-base"
 
 [dependencies]
@@ -11,8 +11,8 @@ build = ["pkgconf", "gettext", "xorgproto", "iceauth", "linux-headers", "python3
 operations = ["icon-cache", "desktop-database"]
 
 [[source]]
-url = "https://archive.xfce.org/src/xfce/xfce4-session/4.20/xfce4-session-4.20.4.tar.bz2"
-sha256 = "805c373378d080754d69dd2f20db95cdc066c89a4f024a41435ca0d66571c402"
+url = "https://archive.xfce.org/src/xfce/xfce4-session/4.20/xfce4-session-4.20.5.tar.bz2"
+sha256 = "822164c8619f9fcf23e07f6a0141da5b34b93238cf176bd4c4e35b1eb1ecb119"
 
 [build]
 system = "autotools"

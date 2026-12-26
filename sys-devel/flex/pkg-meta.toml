@@ -1,5 +1,5 @@
 name = "flex"
-version = "2.7.21"
+version = "2.7.26"
 category = "sys-devel"
 
 # Scanner generator. Runs m4 at runtime on its skeletons.
@@ -7,19 +7,19 @@ category = "sys-devel"
 runtime = ["glibc", "m4"]
 
 [[source]]
-url = "https://github.com/westes/flex/releases/download/v2.7.21/flex-2.7.21.tar.gz"
-sha256 = "f85b538f997f50e3f391b87d051021aad41c4335b61a43bf82e82659044bb361"
+url = "https://github.com/westes/flex/releases/download/v2.7.26/flex-2.7.26.tar.gz"
+sha256 = "418b74589bac73cfedf49730422a8ec6bc20f68ff564e9e65aa9a8873f18f0bc"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xzf flex-2.7.21.tar.gz
-cd flex-2.7.21
+tar xzf flex-2.7.26.tar.gz
+cd flex-2.7.26
 ./configure --prefix=/usr --disable-nls
 make
 '''
 install = '''
-make -C flex-2.7.21 DESTDIR="$PKGDIR" install
+make -C flex-2.7.26 DESTDIR="$PKGDIR" install
 '''

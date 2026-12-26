@@ -1,5 +1,5 @@
 name = "xfce4-terminal"
-version = "1.2.0"
+version = "1.2.1"
 category = "x11-terms"
 
 [dependencies]
@@ -11,8 +11,8 @@ build = ["meson", "ninja", "python3", "pkgconf", "gettext", "xorgproto"]
 operations = ["icon-cache", "desktop-database"]
 
 [[source]]
-url = "https://archive.xfce.org/src/apps/xfce4-terminal/1.2/xfce4-terminal-1.2.0.tar.xz"
-sha256 = "6874c7b975cc3dc3bd636d57ffec723de7458202defe65377593d3a7e0734b94"
+url = "https://archive.xfce.org/src/apps/xfce4-terminal/1.2/xfce4-terminal-1.2.1.tar.xz"
+sha256 = "6bf71b63bab1b0c65171b28efce56934510323f46a1f1a806d1feebd1f2a6ece"
 
 [build]
 system = "meson"

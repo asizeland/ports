@@ -1,5 +1,5 @@
 name = "xterm"
-version = "393"
+version = "415"
 category = "x11-apps"
 
 [dependencies]
@@ -8,9 +8,25 @@ runtime = ["glibc", "libXaw", "libXft", "libXinerama", "libXmu", "libXpm", "libX
 build = ["xorgproto", "pkgconf"]
 
 [[source]]
-url = "https://invisible-island.net/archives/xterm/xterm-393.tgz"
-sha256 = "dc3abf533d66ae3db49e6783b0e1e29f0e4d045b4b3dac797a5e93be2735ec7b"
+url = "https://invisible-island.net/archives/xterm/xterm-415.tgz"
+sha256 = "e49e735169ce84f1f9e389f5e84862740f0cc98711bb81f6b9260e41990bd989"
 
 [build]
-system = "autotools"
-configure_args = ["--disable-static", "--disable-imake", "--disable-setuid", "--disable-setgid", "--without-utempter", "--with-app-defaults=/usr/share/X11/app-defaults", "--enable-88-color", "--enable-256-color", "ac_cv_func_initgroups=no"]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf xterm-415.tgz
+cd xterm-415
+export TERMINFO=/pkg/deps/ncurses/usr/share/terminfo
+./configure --prefix=/usr --disable-static --disable-imake --disable-setuid --disable-setgid \
+    --without-utempter --with-app-defaults=/usr/share/X11/app-defaults \
+    --enable-88-color --enable-256-color ac_cv_func_initgroups=no \
+    cf_cv_lib_tgetent=-lncursesw \
+    CPPFLAGS="-I/pkg/deps/ncurses/usr/include" \
+    LDFLAGS="-L/pkg/deps/ncurses/usr/lib -Wl,-rpath,/usr/lib"
+make
+'''
+install = '''
+make -C xterm-415 DESTDIR="$PKGDIR" install
+'''

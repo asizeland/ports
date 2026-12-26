@@ -1,5 +1,5 @@
 name = "binutils"
-version = "2.45"
+version = "2.47"
 category = "sys-devel"
 
 # Assembler, linker and friends — the back half of the toolchain; gcc
@@ -9,20 +9,20 @@ link = ["zlib"]
 runtime = ["glibc", "zlib"]
 
 [[source]]
-url = "https://ftpmirror.gnu.org/gnu/binutils/binutils-2.45.tar.xz"
-sha256 = "c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2"
+url = "https://ftpmirror.gnu.org/gnu/binutils/binutils-2.47.tar.xz"
+sha256 = "154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf binutils-2.45.tar.xz
+tar xJf binutils-2.47.tar.xz
 mkdir binutils-build
 cd binutils-build
 # --without-zstd: compressed debug sections are optional, and the
 # host's libzstd would leak in undeclared (gate-fatal).
-../binutils-2.45/configure \
+../binutils-2.47/configure \
     --prefix=/usr \
     --disable-nls \
     --disable-werror \

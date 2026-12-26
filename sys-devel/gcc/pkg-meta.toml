@@ -1,5 +1,5 @@
 name = "gcc"
-version = "15.2.0"
+version = "16.2.0"
 category = "sys-devel"
 
 # The compiler. C and C++ only; no bootstrap (the seed toolchain is
@@ -16,18 +16,18 @@ runtime = ["glibc", "binutils", "gmp", "mpfr", "mpc", "zlib"]
 build = ["linux-headers"]
 
 [[source]]
-url = "https://ftpmirror.gnu.org/gnu/gcc/gcc-15.2.0/gcc-15.2.0.tar.xz"
-sha256 = "438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e"
+url = "https://ftpmirror.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+sha256 = "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf gcc-15.2.0.tar.xz
+tar xJf gcc-16.2.0.tar.xz
 # Upstream libgomp fix for glibc's C23 const-preserving strchr macro.
 sed -i 's/char \*q = strchr (p + 1/const char *q = strchr (p + 1/' \
-    gcc-15.2.0/libgomp/affinity-fmt.c
+    gcc-16.2.0/libgomp/affinity-fmt.c
 # Native build in the sandbox has no /usr/include: fixincludes and the
 # target runtime libraries (libgcc, libstdc++) need the target system
 # headers. Assemble a build sysroot from the packaged glibc + kernel
@@ -50,9 +50,10 @@ LP_FILTERED=$(printf '%s' "$LIBRARY_PATH" | tr ':' '\n' \
     | grep -v '/pkg/deps/glibc/' | tr '\n' ':')
 LIBRARY_PATH=${LP_FILTERED%:}
 export LIBRARY_PATH
+sed -i 's/const const char/const char/' gcc-*/libgomp/affinity-fmt.c
 mkdir gcc-build
 cd gcc-build
-../gcc-15.2.0/configure \
+../gcc-16.2.0/configure \
     --prefix=/usr \
     --libdir=/usr/lib \
     --enable-languages=c,c++ \

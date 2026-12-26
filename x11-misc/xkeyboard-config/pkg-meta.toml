@@ -1,5 +1,5 @@
 name = "xkeyboard-config"
-version = "2.44"
+version = "2.48"
 category = "x11-misc"
 
 [dependencies]
@@ -7,9 +7,9 @@ runtime = ["xkbcomp"]
 build = ["meson", "ninja", "python3", "xkbcomp"]
 
 [[source]]
-url = "https://www.x.org/releases/individual/data/xkeyboard-config/xkeyboard-config-2.44.tar.xz"
-sha256 = "54d2c33eeebb031d48fa590c543e54c9bcbd0f00386ebc6489b2f47a0da4342a"
+url = "https://www.x.org/releases/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz"
+sha256 = "b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5"
 
 [build]
 system = "meson"
-configure_args = ["-Dxkb-base=/usr/share/X11/xkb", "-Dxorg-rules-symlinks=true", "-Dnls=false"]
+configure_args = ["-Dxorg-rules-symlinks=true", "-Dnls=false"]

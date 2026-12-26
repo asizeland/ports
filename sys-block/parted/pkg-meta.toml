@@ -1,5 +1,5 @@
 name = "parted"
-version = "3.6"
+version = "3.8"
 category = "sys-block"
 
 [dependencies]
@@ -8,16 +8,16 @@ runtime = ["glibc", "util-linux", "lvm2"]
 build = ["pkgconf", "linux-headers"]
 
 [[source]]
-url = "https://ftp.gnu.org/gnu/parted/parted-3.6.tar.xz"
-sha256 = "3b43dbe33cca0f9a18601ebab56b7852b128ec1a3df3a9b30ccde5e73359e612"
+url = "https://ftpmirror.gnu.org/gnu/parted/parted-3.8.tar.xz"
+sha256 = "a2b7811f47b0ddb1f7b1d0aa456f7c1270da70708ce231c2fe054c7199eafa63"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xJf parted-3.6.tar.xz
-cd parted-3.6
+tar xJf parted-3.8.tar.xz
+cd parted-3.8
 export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
 ./configure --prefix=/usr --libdir=/usr/lib --disable-static \
     --disable-nls --without-readline --enable-device-mapper \
@@ -25,5 +25,5 @@ export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
 make
 '''
 install = '''
-make -C parted-3.6 DESTDIR="$PKGDIR" install
+make -C parted-3.8 DESTDIR="$PKGDIR" install
 '''

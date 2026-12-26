@@ -1,5 +1,5 @@
 name = "dkms"
-version = "3.5.1"
+version = "3.5.2"
 category = "sys-devel"
 
 [dependencies]
@@ -7,17 +7,17 @@ runtime = ["bash", "coreutils", "gawk", "grep", "sed", "findutils", "kmod", "gcc
 build = ["make"]
 
 [[source]]
-url = "https://github.com/dell/dkms/archive/refs/tags/v3.5.1/dkms-3.5.1.tar.gz"
-sha256 = "6623ae659db9bbb53824cd1b35e906eb12717269f80df41ee8c3a28d8f830620"
+url = "https://github.com/dell/dkms/archive/refs/tags/v3.5.2/dkms-3.5.2.tar.gz"
+sha256 = "55803fa27acaaf512fddfa207b39dc59e022d4f5d830cc1495205513bb085bb9"
 
 [build]
 system = "custom"
 
 [scripts]
 build = '''
-tar xzf dkms-3.5.1.tar.gz
-make -C dkms-3.5.1
+tar xzf dkms-3.5.2.tar.gz
+make -C dkms-3.5.2
 '''
 install = '''
-make -C dkms-3.5.1 DESTDIR="$PKGDIR" install install-doc
+make -C dkms-3.5.2 DESTDIR="$PKGDIR" install install-doc
 '''
