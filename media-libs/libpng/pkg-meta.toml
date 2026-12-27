@@ -14,3 +14,11 @@ sha256 = "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
 [build]
 system = "autotools"
 configure_args = ["--disable-static"]
+
+[scripts]
+prepare = '''
+f=scripts/options.awk
+if [ ! -f "$f" ]; then f=libpng-1.6.59/scripts/options.awk; fi
+sed -i 's/^END{/END{\n  for (k in option) { requires[k] = requires[k] ""; iffs[k] = iffs[k] ""; enabledby[k] = enabledby[k] ""; sets[k] = sets[k] ""; } for (k in enabledby) { requires[k] = requires[k] ""; iffs[k] = iffs[k] ""; enabledby[k] = enabledby[k] ""; sets[k] = sets[k] ""; } for (k in setval) setval[k] = setval[k] ""; for (k in defaults) defaults[k] = defaults[k] ""; for (k in setting) setting[k] = setting[k] "";/' "$f"
+grep -q 'for (k in enabledby)' "$f"
+'''
