@@ -31,4 +31,8 @@ ninja -C kmod-build
 install = '''
 export PATH="/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:$PATH"
 DESTDIR="$PKGDIR" ninja -C kmod-build install
+mkdir -p "$PKGDIR/sbin"
+for tool in depmod insmod lsmod modinfo modprobe rmmod; do
+    ln -s ../usr/sbin/"$tool" "$PKGDIR/sbin/$tool"
+done
 '''

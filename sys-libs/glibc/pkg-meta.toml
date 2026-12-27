@@ -8,6 +8,7 @@ category = "sys-libs"
 # host's /usr/include/linux (which on multiarch hosts needs an unbound
 # triarch asm/ dir).
 runtime = ["linux-headers"]
+build = ["bison", "m4"]
 
 [[source]]
 url = "https://ftpmirror.gnu.org/gnu/glibc/glibc-2.44.tar.xz"

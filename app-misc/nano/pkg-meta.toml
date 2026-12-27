@@ -3,8 +3,8 @@ version = "9.4"
 category = "app-misc"
 
 [dependencies]
-link = ["ncurses"]
-runtime = ["glibc", "ncurses"]
+link = ["ncurses", "zlib"]
+runtime = ["glibc", "ncurses", "zlib"]
 
 [[source]]
 url = "https://ftpmirror.gnu.org/gnu/nano/nano-9.4.tar.xz"
