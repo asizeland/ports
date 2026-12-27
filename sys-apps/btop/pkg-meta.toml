@@ -1,0 +1,27 @@
+name = "btop"
+version = "1.4.8"
+category = "sys-apps"
+
+[dependencies]
+runtime = ["glibc"]
+
+[[source]]
+url = "https://github.com/aristocratos/btop/archive/refs/tags/v1.4.8.tar.gz"
+filename = "btop-1.4.8.tar.gz"
+sha256 = "67e07c21b770a6d884c5e50ba1d2cfc90732ea57459367d8732ec7ecbeb3be5f"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf btop-1.4.8.tar.gz
+cd btop-1.4.8
+# Static C++/gcc runtimes: btop has no ncurses dependency and must not
+# pull the build compiler's libstdc++ into its NEEDED closure.
+export LDFLAGS="-static-libstdc++ -static-libgcc"
+make THREADS=8
+'''
+install = '''
+make -C btop-1.4.8 install DESTDIR="$PKGDIR" PREFIX=/usr
+'''

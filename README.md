@@ -41,6 +41,8 @@ error.
 | dev-lang/rust | Rust toolchain | vendor binary repack | official glibc `rustc` + `cargo` + matching `rust-std` |
 | sys-apps/less | TUI program | autotools | links ncurses |
 | app-misc/nano | TUI editor | autotools | links ncursesw, `--disable-nls` |
+| sys-apps/btop | resource monitor | plain Makefile | static libstdc++/libgcc, vendored terminal backend |
+| app-misc/fastfetch | system info | cmake (custom) | `BINARY_LINK_TYPE=dlopen`, links libc/libm only |
 | sys-apps/man-pages | data only | none (install-only) | exercises the minimal-phase path |
 | games-misc/tty-solitaire | game | plain Makefile | ncurses; the distro is meant for gaming after all |
 | net-im/discord | binary blob | repackaging | `[build] binary = true`; **version pin expires** — bump `pkg-meta.toml` + `source.toml` together |
