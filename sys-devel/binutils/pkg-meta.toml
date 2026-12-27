@@ -22,7 +22,8 @@ mkdir binutils-build
 cd binutils-build
 # --without-zstd: compressed debug sections are optional, and the
 # host's libzstd would leak in undeclared (gate-fatal).
-../binutils-2.47/configure \
+# LEXLIB="" skips lex libfl probing — host libfl.so.2 leaks undeclared otherwise.
+LEXLIB="" ../binutils-2.47/configure \
     --prefix=/usr \
     --disable-nls \
     --disable-werror \
@@ -31,8 +32,8 @@ cd binutils-build
     --enable-plugins \
     --enable-ld=default \
     --enable-shared
-make
+make LEXLIB=""
 '''
 install = '''
-make -C binutils-build DESTDIR="$PKGDIR" install
+make -C binutils-build LEXLIB="" DESTDIR="$PKGDIR" install
 '''
