@@ -1,5 +1,5 @@
 name = "mesa"
-version = "24.3.4-r1"
+version = "24.3.4-r2"
 category = "media-libs"
 
 [dependencies]
@@ -27,7 +27,8 @@ export PYTHONPATH="/pkg/deps/mako/usr/lib/python3.13/site-packages:/pkg/deps/mar
 meson setup mesa-24.3.4 mesa-build \
     --prefix=/usr --libdir=/usr/lib --buildtype=release \
     -Dplatforms=x11 -Degl-native-platform=x11 \
-    -Dgallium-drivers=softpipe -Dvulkan-drivers=[] \
+    -Dgallium-drivers=crocus,softpipe -Dvulkan-drivers=[] \
+    -Ddri-drivers-path=/usr/lib/dri \
     -Dllvm=disabled -Ddraw-use-llvm=false \
     -Dglx=dri -Degl=enabled -Dgbm=enabled -Dglvnd=enabled \
     -Dopengl=true -Dgles1=enabled -Dgles2=enabled \
