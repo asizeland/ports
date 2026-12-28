@@ -19,7 +19,7 @@ build = '''
 tar xJf mdadm-4.4.tar.xz
 extra_cxflags=
 if [ "$(gcc -dumpversion | cut -d. -f1)" -ge 15 ]; then
-    extra_cxflags=-Wno-error=unterminated-string-initialization
+    extra_cxflags="-Wno-error=unterminated-string-initialization -Wno-error=unused-but-set-variable"
 fi
 make -C mdadm-4.4 BINDIR=/usr/sbin CHECK_RUN_DIR=0 \
     COROSYNC=-DNO_COROSYNC DLM=-DNO_DLM \

@@ -8,8 +8,8 @@ runtime = ["glibc", "eudev", "libevdev", "mtdev"]
 build = ["meson", "ninja", "python3", "pkgconf"]
 
 [[source]]
-url = "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.33.1/libinput-1.33.1.tar.gz"
-sha256 = "53639c9cfb7b7d8f61fa9e8e15b741eae8d224e3b819d7aa9ebfd6efda1fec98"
+url = "https://github.com/asizeland/ports/releases/download/distfiles/libinput-1.33.1.tar.gz"
+sha256 = "0b0cbc480978cc9935df952e5411e1924ab777d40258b17778c4aacdb20a308f"
 
 [build]
 system = "meson"
