@@ -8,8 +8,8 @@ runtime = ["glibc", "libX11", "libXext", "libxcb"]
 build = ["meson", "ninja", "python3", "pkgconf", "xorgproto"]
 
 [[source]]
-url = "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.1/libglvnd-v-1.7.1.tar.gz"
-sha256 = "a27f22dadacc3ad8a87f28e2a2ab227d8888aa07c46d5b4477504f3bfcc03702"
+url = "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/cb80b23fd3d85c25c3d9c026b9828093d8e7fb27/libglvnd-cb80b23fd3d85c25c3d9c026b9828093d8e7fb27.tar.gz"
+sha256 = "35e2829c5ade9191a27b11eb152c61ea7886fbb7b6ea76e46a88dd9dcc32b34a"
 
 [build]
 system = "meson"

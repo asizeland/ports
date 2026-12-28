@@ -3,7 +3,8 @@ version = "5.4.2"
 category = "sys-apps"
 
 [dependencies]
-runtime = ["glibc"]
+link = ["gmp", "mpfr"]
+runtime = ["glibc", "gmp", "mpfr"]
 
 [[source]]
 url = "https://ftpmirror.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz"

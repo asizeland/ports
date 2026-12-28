@@ -8,8 +8,8 @@ runtime = ["glibc", "glib", "polkit", "libgudev", "eudev", "dbus"]
 build = ["meson", "ninja", "python3", "pkgconf", "gettext", "linux-headers"]
 
 [[source]]
-url = "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.6/upower-v-1.91.6.tar.gz"
-sha256 = "ff0a0b31441b52153d1dcdd4aee5b6c7b0abab7f9cc767cabca8a34ba65fd12c"
+url = "https://gitlab.freedesktop.org/upower/upower/-/archive/d7f77cbaa39e59d474a253bc6de5a15ae0cae519/upower-d7f77cbaa39e59d474a253bc6de5a15ae0cae519.tar.gz"
+sha256 = "aa99be4655778fc09c33d3fde25174ac0f71d8a31b10e886581f00b1385a3323"
 filename = "upower-1.91.6.tar.gz"
 
 [build]
@@ -19,7 +19,7 @@ system = "custom"
 build = '''
 tar xzf upower-1.91.6.tar.gz
 export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:/pkg/deps/gettext/usr/bin:$PATH"
-meson setup upower-v1.91.6* upower-build \
+meson setup upower-* upower-build \
     --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
     --buildtype=release \
     -Dos_backend=linux -Dpolkit=enabled -Didevice=disabled \
