@@ -11,9 +11,8 @@ build = ["meson", "ninja", "python3", "pkgconf", "gettext", "libxml2", "linux-he
 operations = ["mime-cache"]
 
 [[source]]
-url = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/fd8ab89c20093f1bfba8fa9e302ba584fffd0fd7/shared-mime-info-fd8ab89c20093f1bfba8fa9e302ba584fffd0fd7.tar.gz"
-filename = "shared-mime-info-2.5.1.tar.bz2"
-sha256 = "b75b420da9b0be9a3d99b1bee6ed87957b56ab54583ac1a97fbd0dc98ddddb25"
+url = "https://github.com/asizeland/ports/releases/download/distfiles/shared-mime-info-2.5.1.tar.gz"
+sha256 = "397d99454d0fb481b6508568caaa6547cfe0e26164a998bb901eb9c63efe40a7"
 
 [build]
 system = "meson"
