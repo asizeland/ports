@@ -1,0 +1,26 @@
+name = "mediatek-wifi-firmware"
+version = "20261019"
+category = "sys-firmware"
+
+[[source]]
+url = "https://gitlab.com/kernel-firmware/linux-firmware/-/archive/20261019/linux-firmware-20261019.tar.gz"
+sha256 = "1e80b924afc2e78096361d58953a281f6fa8a5f6a7622f9a053004ff9cb9ac09"
+
+[build]
+binary = true
+system = "custom"
+
+[scripts]
+install = '''
+tar xzf linux-firmware-20261019.tar.gz
+cd linux-firmware-20261019
+mkdir -p "$PKGDIR/usr/lib/firmware/mediatek"
+for file in mediatek/WIFI_* mediatek/mt*.bin; do
+    [ -f "$file" ] || continue
+    install -Dm644 "$file" "$PKGDIR/usr/lib/firmware/$file"
+done
+install -Dm644 LICENSES/LICENCE.mediatek \
+    "$PKGDIR/usr/share/licenses/mediatek-wifi-firmware/LICENCE.mediatek"
+install -Dm644 LICENSES/LICENCE.ralink_a_mediatek_company_firmware \
+    "$PKGDIR/usr/share/licenses/mediatek-wifi-firmware/LICENCE.ralink_a_mediatek_company_firmware"
+'''

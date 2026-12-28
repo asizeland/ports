@@ -106,6 +106,12 @@ error.
 | app-arch/zstd | compressor + library | Makefiles | extracts NVIDIA run archives; gzip/xz support declared |
 | sys-kernel/linux | kernel + modules | kernel Kbuild | configured 6.19.14-yakimo kernel and external-module build tree |
 | sys-firmware/intel-microcode | CPU firmware | install-only payload | cumulative normal Intel microcode set; no caveats directory |
+| sys-firmware/amd-microcode | CPU firmware | install-only payload | AMD `amd-ucode/` microcode blobs from linux-firmware |
+| sys-firmware/amd-gpu-firmware | GPU firmware | install-only payload | `amdgpu/` blobs from linux-firmware |
+| sys-firmware/ath-wifi-firmware | Wi-Fi firmware | install-only payload | `ath10k`/`ath11k`/`ath12k` blobs from linux-firmware |
+| sys-firmware/mediatek-wifi-firmware | Wi-Fi firmware | install-only payload | MediaTek Wi-Fi blobs from linux-firmware |
+| net-wireless/iw | Wi-Fi tool | plain Makefile | nl80211 CLI linked against libnl |
+| sys-apps/lm-sensors | hardware monitoring | plain Makefile | libsensors + `sensors` CLI (bison/flex from toolchain farm) |
 | x11-base/xorgproto, xorg-macros, xcb-proto | X11 build metadata | meson/autotools | protocol and macro packages for the X11 stack |
 | x11-base/xorg-server | X display server | meson | Xorg and Xvfb; GLX/DRI, XKB, udev, and proprietary-driver support |
 | x11-libs/* | X11 client and rendering libraries | autotools/meson | XCB, Xlib and extensions, toolkits, fonts, keyboard and input libraries |
