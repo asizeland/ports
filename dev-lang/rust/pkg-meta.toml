@@ -1,0 +1,51 @@
+name = "rust"
+version = "1.101.0"
+category = "dev-lang"
+
+# Native glibc toolchain (x86_64-unknown-linux-gnu): rustc + cargo + the
+# matching target std library, so rustc/cargo run and link natively
+# against SoupOS glibc rather than needing a rustup stage0 download.
+[dependencies]
+runtime = ["glibc", "zlib"]
+
+[[source]]
+url = "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-unknown-linux-gnu.tar.xz"
+sha256 = "e4b015cbd2cc8abd44ab79e97f813e9f6053069ef1cb3093829d2f25e1a6baed"
+
+[[source]]
+url = "https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-x86_64-unknown-linux-gnu.tar.xz"
+sha256 = "3e345d27736d3fd84da125f6d9023c493bceaa3a8a6d5007cb3988a28fbca20e"
+
+[[source]]
+url = "https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-x86_64-unknown-linux-gnu.tar.xz"
+sha256 = "6114df92459b012144a6cdefd7779549344a115cb145d55541a51cba7719b3b4"
+
+# Official prebuilt component repack: avoids an offline stage0 bootstrap
+# and works inside Yakimo's network-isolated build sandbox.
+[build]
+binary = true
+system = "custom"
+
+[scripts]
+build = '''
+tar xJf rustc-1.101.0-x86_64-unknown-linux-gnu.tar.xz
+tar xJf cargo-1.101.0-x86_64-unknown-linux-gnu.tar.xz
+tar xJf rust-std-1.101.0-x86_64-unknown-linux-gnu.tar.xz
+'''
+install = '''
+for comp in rustc cargo rust-std; do
+    sh "$comp-1.101.0-x86_64-unknown-linux-gnu/install.sh" \
+        --prefix=/usr --destdir="$PKGDIR" --disable-ldconfig
+done
+# Cargo's installer defaults sysconfdir to <prefix>/etc; place its
+# schema/completions in /etc where the system expects them.
+if [ -d "$PKGDIR/usr/etc" ]; then
+    mkdir -p "$PKGDIR/etc"
+    cp -r "$PKGDIR/usr/etc/." "$PKGDIR/etc/"
+    rm -rf "$PKGDIR/usr/etc"
+fi
+mkdir -p "$PKGDIR/usr/share/licenses/rust"
+cp rustc-1.101.0-x86_64-unknown-linux-gnu/LICENSE-APACHE \
+   rustc-1.101.0-x86_64-unknown-linux-gnu/LICENSE-MIT \
+   "$PKGDIR/usr/share/licenses/rust/"
+'''

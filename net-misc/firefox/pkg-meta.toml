@@ -1,0 +1,39 @@
+name = "firefox"
+version = "162.0.2"
+category = "net-misc"
+
+# Official Mozilla release binary repack: a full from-source Firefox
+# build needs a vendored cargo crate archive plus Node/cbindgen/Clang
+# inside an offline sandbox; vendor repack keeps all inputs pinned and
+# sandbox-buildable offline (same model as net-im/discord).
+[dependencies]
+runtime = ["glibc", "gtk3", "libX11", "libxcb", "dbus", "alsa-lib", "gcc"]
+
+[[source]]
+url = "https://download-installer.cdn.mozilla.net/pub/firefox/releases/162.0.2/linux-x86_64/en-US/firefox-162.0.2.tar.xz"
+sha256 = "3d49013a713e8b3d17782bfc691fc1990f8a29b95c6548b6916b9c7a15106a31"
+
+[build]
+binary = true
+system = "custom"
+
+[scripts]
+install = '''
+tar xJf firefox-162.0.2.tar.xz
+mkdir -p "$PKGDIR/usr/lib/firefox" "$PKGDIR/usr/bin" \
+         "$PKGDIR/usr/share/applications" "$PKGDIR/usr/share/pixmaps"
+cp -r firefox/. "$PKGDIR/usr/lib/firefox/"
+ln -sf ../lib/firefox/firefox "$PKGDIR/usr/bin/firefox"
+install -Dm644 firefox/browser/chrome/icons/default/default128.png \
+    "$PKGDIR/usr/share/pixmaps/firefox.png"
+cat > "$PKGDIR/usr/share/applications/firefox.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Firefox
+Exec=firefox %u
+Icon=firefox
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;
+EOF
+'''

@@ -38,6 +38,7 @@ error.
 | sys-libs/readline | C library | autotools | links ncurses (`SHLIB_LIBS`) |
 | dev-db/sqlite | library + CLI | autoconf | `[options.fts5]` — `abi_affecting = false` demo |
 | dev-lang/lua | interpreter | plain Makefile | `[options.readline]` — `add_deps` demo |
+| dev-lang/rust | Rust toolchain | vendor binary repack | official glibc `rustc` + `cargo` + matching `rust-std` |
 | sys-apps/less | TUI program | autotools | links ncurses |
 | app-misc/nano | TUI editor | autotools | links ncursesw, `--disable-nls` |
 | sys-apps/man-pages | data only | none (install-only) | exercises the minimal-phase path |
@@ -57,6 +58,8 @@ error.
 | dev-libs/expat | XML parser | autotools | |
 | app-misc/ca-certificates | data only | none (install-only) | Mozilla CA bundle at /etc/ssl/certs |
 | net-misc/curl | HTTP client + libcurl | autotools | openssl + zlib; CA bundle path pinned at configure |
+| net-misc/firefox | web browser | vendor binary repack | official Mozilla release build, `/usr/lib/firefox` + launcher |
+| media-libs/alsa-lib | ALSA client library | autotools | `libasound.so.2`; runtime dep of vendor Firefox |
 | dev-vcs/git | VCS | plain Makefile | `NO_PERL=1` (perl unpackaged); https remote via packaged curl — proven by a real TLS fetch; phase flags must match (GIT-CFLAGS rebuild trap) |
 | sys-apps/util-linux | system tool kit | autotools | mount/blkid/fdisk + libuuid/libblkid/libmount; `--libdir=/usr/lib` (its default /lib is off the loader path); two tools scripts need a shebang repoint |
 | sys-apps/iproute2 | network tools | custom configure + Makefile | ip/ss/tc; tc needs bison+flex |
