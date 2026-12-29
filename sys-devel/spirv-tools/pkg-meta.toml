@@ -26,8 +26,7 @@ tar xzf spirv-tools-2025.1.tar.gz
 mkdir -p spirv-headers-src
 tar xzf spirv-headers-09913f0.tar.gz --strip-components=1 -C spirv-headers-src
 cmake -S SPIRV-Tools-2025.1 -B build -G Ninja     -DCMAKE_BUILD_TYPE=Release     -DCMAKE_INSTALL_PREFIX=/usr     -DCMAKE_INSTALL_LIBDIR=lib     -DBUILD_SHARED_LIBS=ON     -DSPIRV_TOOLS_BUILD_STATIC=OFF     -DSPIRV_SKIP_TESTS=ON     -DSPIRV_WERROR=OFF     -DSPIRV-Headers_SOURCE_DIR="$PWD/spirv-headers-src"
-J="${MAKEFLAGS#-j}"; case "$J" in ''|*[!0-9]*) J=4 ;; esac
-ninja -j"$J" -C build
+ninja -j6 -C build
 '''
 install = '''
 DESTDIR="$PKGDIR" cmake --install build

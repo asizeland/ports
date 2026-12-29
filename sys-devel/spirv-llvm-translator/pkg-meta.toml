@@ -26,8 +26,7 @@ tar xzf spirv-llvm-translator-19.1.7.tar.gz
 mkdir -p spirv-headers-src
 tar xzf spirv-headers-b73e168.tar.gz --strip-components=1 -C spirv-headers-src
 cmake -S SPIRV-LLVM-Translator-19.1.7 -B build -G Ninja     -DCMAKE_BUILD_TYPE=Release     -DCMAKE_INSTALL_PREFIX=/usr     -DCMAKE_INSTALL_LIBDIR=lib     -DLLVM_LIBDIR_SUFFIX=""     -DBUILD_SHARED_LIBS=ON     -DLLVM_DIR=/pkg/deps/llvm/usr/lib/cmake/llvm     -DCMAKE_PREFIX_PATH="/pkg/deps/llvm/usr;/pkg/deps/spirv-tools/usr"     -DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR="$PWD/spirv-headers-src"     -DLLVM_SPIRV_INCLUDE_TESTS=OFF     -DCCACHE_ALLOWED=FALSE
-J="${MAKEFLAGS#-j}"; case "$J" in ''|*[!0-9]*) J=4 ;; esac
-ninja -j"$J" -C build
+ninja -j6 -C build
 '''
 install = '''
 DESTDIR="$PKGDIR" cmake --install build
