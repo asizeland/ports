@@ -1,10 +1,10 @@
 name = "intel-graphics-firmware"
-version = "20261019"
+version = "20261019-r1"
 category = "sys-firmware"
 
 [[source]]
-url = "https://gitlab.com/kernel-firmware/linux-firmware/-/archive/20261019/linux-firmware-20261019.tar.gz"
-sha256 = "1e80b924afc2e78096361d58953a281f6fa8a5f6a7622f9a053004ff9cb9ac09"
+url = "https://mirrors.edge.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261019.tar.xz"
+sha256 = "a10d1ab5baf2c74ba92e8c7cf313e691696c26bddfa6df00db795e48d70cd4ca"
 
 [build]
 binary = true
@@ -12,11 +12,12 @@ system = "custom"
 
 [scripts]
 install = '''
-tar xzf linux-firmware-20261019.tar.gz
+tar xJf linux-firmware-20261019.tar.xz
 cd linux-firmware-20261019
-for file in i915/mtl_dmc.bin i915/mtl_guc_70.bin; do
-    install -Dm644 "$file" "$PKGDIR/usr/lib/firmware/$file"
+mkdir -p "$PKGDIR/usr/lib/firmware"
+cp -a i915 "$PKGDIR/usr/lib/firmware/"
+mkdir -p "$PKGDIR/usr/share/licenses/intel-graphics-firmware"
+for lic in LICENSES/LICENSE.i915*; do
+    install -Dm644 "$lic" "$PKGDIR/usr/share/licenses/intel-graphics-firmware/$(basename "$lic")"
 done
-install -Dm644 LICENSES/LICENSE.i915 \
-    "$PKGDIR/usr/share/licenses/intel-graphics-firmware/LICENSE.i915"
 '''
