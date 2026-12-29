@@ -1,5 +1,5 @@
 name = "xorg-server"
-version = "21.1.26"
+version = "21.1.26-r1"
 category = "x11-base"
 
 [dependencies]
@@ -14,3 +14,11 @@ sha256 = "c8609f9cdafde14de7ec7cb406dac9507add1d536df8d3c3e3d3d9c1cd864066"
 [build]
 system = "meson"
 configure_args = ["--buildtype=release", "-Dxorg=true", "-Dxvfb=true", "-Dxephyr=false", "-Dxnest=false", "-Dxwin=false", "-Dxquartz=false", "-Dglamor=true", "-Dglx=true", "-Ddrm=true", "-Ddri1=false", "-Ddri2=true", "-Ddri3=true", "-Dxvmc=false", "-Dsecure-rpc=false", "-Dudev=true", "-Dhal=false", "-Dsystemd_logind=false", "-Dxselinux=false", "-Dlibunwind=false", "-Ddocs=false", "-Ddevel-docs=false", "-Ddtrace=false", "-Dsuid_wrapper=false", "-Dsha1=libcrypto", "-Dmodule_dir=/usr/lib/xorg/modules", "-Ddefault_font_path=/usr/share/fonts/misc,/usr/share/fonts/TTF", "-Dxkb_dir=/usr/share/X11/xkb", "-Dxkb_output_dir=/var/lib/xkb", "-Dxkb_bin_dir=/usr/bin", "-Dlog_dir=/var/log"]
+
+[scripts]
+prepare = '''
+f=include/meson.build
+if [ ! -f "$f" ]; then f=xorg-server-21.1.26/include/meson.build; fi
+sed -i "s|dri_dep.get_pkgconfig_variable('dridriverdir')|'/usr/lib/dri'|" "$f"
+grep -q "set_quoted('DRI_DRIVER_PATH', '/usr/lib/dri')" "$f"
+'''

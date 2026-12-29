@@ -1,0 +1,27 @@
+name = "adwaita-icon-theme"
+version = "42.0"
+category = "x11-misc"
+
+[dependencies]
+build = ["make", "pkgconf"]
+
+[hooks]
+operations = ["icon-cache"]
+
+[[source]]
+url = "https://download.gnome.org/sources/adwaita-icon-theme/42/adwaita-icon-theme-42.0.tar.xz"
+sha256 = "5e85b5adc8dee666900fcaf271ba717f7dcb9d0a03d96dae08f9cbd27e18b1e0"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xJf adwaita-icon-theme-42.0.tar.xz
+cd adwaita-icon-theme-42.0
+./configure --prefix=/usr --sysconfdir=/etc --disable-l-xl-variants
+make
+'''
+install = '''
+make -C adwaita-icon-theme-42.0 DESTDIR="$PKGDIR" install
+'''

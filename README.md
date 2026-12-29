@@ -125,6 +125,8 @@ error.
 | x11-drivers/nvidia-drivers | proprietary GPU driver | vendor run archive + Kbuild | RTX 4070-capable 595.112.07; kernel modules, Xorg driver, and GLX extension |
 | sys-apps/base-files | filesystem hierarchy | install-only | standard directories, compatibility links, locked system accounts, and NSS configuration; no machine-specific configuration |
 | xfce-base/xfce4-meta | complete XFCE 4.20 desktop | meta-package | session, panel, window manager, Thunar, settings, terminal, notifications, power, screensaver, thumbnails, and removable-media integration |
+| x11-misc/adwaita-icon-theme | icon theme | autotools (pre-rendered PNGs) | Adwaita 42.0 icons/cursors; matches default XFCE IconThemeName |
+| sys-power/pm-utils | power-management helper scripts | custom | `pm-is-supported` and `pm-suspend`/`pm-hibernate` used by XFCE fallback |
 | sys-auth/linux-pam, polkit | authentication and authorization | meson | restrictive PAM policy and D-Bus authorization; no passwordless rules |
 | sys-power/upower, sys-fs/udisks, gnome-base/gvfs | desktop device services | meson/autotools | power information, local storage, and GVfs volume integration without systemd |
 

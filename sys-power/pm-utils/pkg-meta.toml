@@ -1,0 +1,25 @@
+name = "pm-utils"
+version = "1.4.1"
+category = "sys-power"
+
+[dependencies]
+runtime = ["glibc", "coreutils"]
+build = ["make"]
+
+[[source]]
+url = "https://pm-utils.freedesktop.org/releases/pm-utils-1.4.1.tar.gz"
+sha256 = "8ed899032866d88b2933a1d34cc75e8ae42dcde20e1cc21836baaae3d4370c0b"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf pm-utils-1.4.1.tar.gz
+cd pm-utils-1.4.1
+./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/sbin --sysconfdir=/etc --libdir=/usr/lib --disable-docs
+make
+'''
+install = '''
+make -C pm-utils-1.4.1 DESTDIR="$PKGDIR" install
+'''
