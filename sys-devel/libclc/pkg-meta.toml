@@ -1,0 +1,25 @@
+name = "libclc"
+version = "19.1.7"
+category = "sys-devel"
+
+[dependencies]
+build = ["llvm", "spirv-llvm-translator", "cmake", "ninja", "python3", "pkgconf"]
+
+[[source]]
+url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-project-19.1.7.src.tar.xz"
+sha256 = "82401fea7b79d0078043f7598b835284d6650a75b93e64b6f761ea7b63097501"
+filename = "llvm-project-19.1.7.src.tar.xz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xJf llvm-project-19.1.7.src.tar.xz llvm-project-19.1.7.src/libclc
+cmake -S llvm-project-19.1.7.src/libclc -B build -G Ninja     -DCMAKE_BUILD_TYPE=Release     -DCMAKE_INSTALL_PREFIX=/usr     -DCMAKE_INSTALL_LIBDIR=lib     -DLLVM_DIR=/pkg/deps/llvm/usr/lib/cmake/llvm     -DCMAKE_PREFIX_PATH="/pkg/deps/llvm/usr"     -DLLVM_SPIRV=/pkg/deps/spirv-llvm-translator/usr/bin/llvm-spirv     -DLIBCLC_TARGETS_TO_BUILD="spirv-mesa3d-;spirv64-mesa3d-"
+J="${MAKEFLAGS#-j}"; case "$J" in ''|*[!0-9]*) J=4 ;; esac
+ninja -j"$J" -C build
+'''
+install = '''
+DESTDIR="$PKGDIR" cmake --install build
+'''

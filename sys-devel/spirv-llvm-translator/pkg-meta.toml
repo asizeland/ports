@@ -1,0 +1,34 @@
+name = "spirv-llvm-translator"
+version = "19.1.7"
+category = "sys-devel"
+
+[dependencies]
+link = ["llvm", "spirv-tools", "gcc"]
+runtime = ["llvm", "spirv-tools", "glibc", "gcc"]
+build = ["llvm", "spirv-tools", "cmake", "ninja", "python3", "pkgconf"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v19.1.7.tar.gz"
+sha256 = "b53f74299ee44e4052a004196dc2bd1bb587f430028a668631fea06ed2b2253c"
+filename = "spirv-llvm-translator-19.1.7.tar.gz"
+
+[[source]]
+url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/b73e168ca5e123dcf3dea8a34b19a5130f421ae1.tar.gz"
+sha256 = "11d835c60297b26532c05c3f3b581ba7a2787b5ae7399e94f72c392169216f11"
+filename = "spirv-headers-b73e168.tar.gz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf spirv-llvm-translator-19.1.7.tar.gz
+mkdir -p spirv-headers-src
+tar xzf spirv-headers-b73e168.tar.gz --strip-components=1 -C spirv-headers-src
+cmake -S SPIRV-LLVM-Translator-19.1.7 -B build -G Ninja     -DCMAKE_BUILD_TYPE=Release     -DCMAKE_INSTALL_PREFIX=/usr     -DCMAKE_INSTALL_LIBDIR=lib     -DLLVM_LIBDIR_SUFFIX=""     -DBUILD_SHARED_LIBS=ON     -DLLVM_DIR=/pkg/deps/llvm/usr/lib/cmake/llvm     -DCMAKE_PREFIX_PATH="/pkg/deps/llvm/usr;/pkg/deps/spirv-tools/usr"     -DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR="$PWD/spirv-headers-src"     -DLLVM_SPIRV_INCLUDE_TESTS=OFF     -DCCACHE_ALLOWED=FALSE
+J="${MAKEFLAGS#-j}"; case "$J" in ''|*[!0-9]*) J=4 ;; esac
+ninja -j"$J" -C build
+'''
+install = '''
+DESTDIR="$PKGDIR" cmake --install build
+'''

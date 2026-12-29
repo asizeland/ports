@@ -1,11 +1,11 @@
 name = "mesa"
-version = "24.3.4-r2"
+version = "24.3.4-r3"
 category = "media-libs"
 
 [dependencies]
-link = ["gcc", "libglvnd", "libdrm", "expat", "zlib", "zstd", "libX11", "libXext", "libXfixes", "libXrandr", "libXxf86vm", "libxcb", "libxshmfence"]
-runtime = ["glibc", "gcc", "libglvnd", "libdrm", "expat", "zlib", "zstd", "libX11", "libXext", "libXfixes", "libXrandr", "libXxf86vm", "libxcb", "libxshmfence"]
-build = ["meson", "ninja", "python3", "mako", "markupsafe", "packaging", "pyyaml", "pkgconf", "bison", "flex", "patch", "xorgproto", "linux-headers"]
+link = ["llvm", "spirv-tools", "spirv-llvm-translator", "gcc", "libglvnd", "libdrm", "expat", "zlib", "zstd", "libX11", "libXext", "libXfixes", "libXrandr", "libXxf86vm", "libxcb", "libxshmfence"]
+runtime = ["glibc", "libclc", "llvm", "spirv-tools", "spirv-llvm-translator", "gcc", "libglvnd", "libdrm", "expat", "zlib", "zstd", "libX11", "libXext", "libXfixes", "libXrandr", "libXxf86vm", "libxcb", "libxshmfence"]
+build = ["llvm", "spirv-tools", "spirv-llvm-translator", "libclc", "meson", "ninja", "python3", "mako", "markupsafe", "packaging", "pyyaml", "pkgconf", "bison", "flex", "patch", "xorgproto", "linux-headers"]
 
 [[source]]
 url = "https://archive.mesa3d.org/mesa-24.3.4.tar.xz"
@@ -22,14 +22,14 @@ system = "custom"
 build = '''
 tar xJf mesa-24.3.4.tar.xz
 patch -d mesa-24.3.4 -p1 < 179e744f7577d98df7c79d7324c22acfb32a0154.patch
-export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+export PATH="/pkg/deps/llvm/usr/bin:/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
 export PYTHONPATH="/pkg/deps/mako/usr/lib/python3.13/site-packages:/pkg/deps/markupsafe/usr/lib/python3.13/site-packages:/pkg/deps/packaging/usr/lib/python3.13/site-packages:/pkg/deps/pyyaml/usr/lib/python3.13/site-packages"
 meson setup mesa-24.3.4 mesa-build \
     --prefix=/usr --libdir=/usr/lib --buildtype=release \
     -Dplatforms=x11 -Degl-native-platform=x11 \
-    -Dgallium-drivers=crocus,softpipe -Dvulkan-drivers=[] \
+    -Dgallium-drivers=crocus,iris,softpipe -Dvulkan-drivers=[] \
     -Ddri-drivers-path=/usr/lib/dri \
-    -Dllvm=disabled -Ddraw-use-llvm=false \
+    -Dllvm=enabled -Dshared-llvm=enabled -Ddraw-use-llvm=false \
     -Dglx=dri -Degl=enabled -Dgbm=enabled -Dglvnd=enabled \
     -Dopengl=true -Dgles1=enabled -Dgles2=enabled \
     -Dgallium-vdpau=disabled -Dgallium-va=disabled \
