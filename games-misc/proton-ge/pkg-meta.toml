@@ -1,0 +1,27 @@
+name = "proton-ge"
+version = "11.20"
+category = "games-misc"
+
+# Prebuilt GE-Proton compatibility layer (Wine-GE + DXVK/VKD3D + Proton
+# launcher) repacked into Steam's compatibilitytools.d. Pinned manually:
+# upstream tag "GE-Proton11-20" uses a hyphen before the build number that
+# Yakimo's dotted Version cannot represent as "11-20", so watch.sh
+# url_template substitution cannot regenerate the URL from "11.20".
+[dependencies]
+runtime = ["glibc", "python3"]
+
+[[source]]
+url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-20/GE-Proton11-20-x86_64.tar.gz"
+sha256 = "7a5212a5ef8329daebd726afa45db6281f8e9d7d7b1f9da17db3020f8c22bff1"
+
+[build]
+binary = true
+system = "custom"
+
+[scripts]
+install = '''
+tar xzf GE-Proton11-20-x86_64.tar.gz
+dest="$PKGDIR/usr/share/steam/compatibilitytools.d/GE-Proton11-20"
+mkdir -p "$dest"
+cp -a GE-Proton11-20-x86_64/. "$dest/"
+'''

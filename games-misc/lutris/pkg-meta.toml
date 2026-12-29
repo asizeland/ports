@@ -1,0 +1,32 @@
+name = "lutris"
+version = "0.5.23"
+category = "games-misc"
+
+# Pure-Python launcher payload installed from the upstream source tree
+# layout (same package dirs and share/ data_files as pyproject.toml/setup.py)
+# so no setuptools/pip is needed inside the offline sandbox. The GTK GUI
+# additionally needs PyGObject (`gi`), PyYAML, and GTK3 introspection
+# typelibs at runtime; python3 is declared as the package runtime.
+[dependencies]
+runtime = ["glibc", "python3"]
+build = ["python3"]
+
+[[source]]
+url = "https://github.com/lutris/lutris/archive/refs/tags/v0.5.23.tar.gz"
+filename = "lutris-0.5.23.tar.gz"
+sha256 = "1021b544ed7b2bf24e611be1b6d9229d6aabf4c5e58afcb045e9b3c4092db67e"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+tar xzf lutris-0.5.23.tar.gz
+PYVER=$(/pkg/deps/python3/usr/bin/python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+PYLIB="/usr/lib/python${PYVER}/site-packages"
+mkdir -p "$PKGDIR$PYLIB" "$PKGDIR/usr/share" "$PKGDIR/usr/bin"
+cp -r lutris-0.5.23/lutris "$PKGDIR$PYLIB/"
+cp -r lutris-0.5.23/share/. "$PKGDIR/usr/share/"
+install -m 755 lutris-0.5.23/bin/lutris "$PKGDIR/usr/bin/lutris"
+sed -i '1s|^#!/usr/bin/env python3|#!/usr/bin/python3|' "$PKGDIR/usr/bin/lutris"
+'''

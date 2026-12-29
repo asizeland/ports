@@ -45,6 +45,10 @@ error.
 | app-misc/fastfetch | system info | cmake (custom) | `BINARY_LINK_TYPE=dlopen`, links libc/libm only |
 | sys-apps/man-pages | data only | none (install-only) | exercises the minimal-phase path |
 | games-misc/tty-solitaire | game | plain Makefile | ncurses; the distro is meant for gaming after all |
+| games-misc/steam | game distribution | vendor install script | Valve launcher tarball; client fetches runtime on first run |
+| games-misc/lutris | game launcher | install-only Python | pure-Python payload + share data; GUI needs PyGObject/Gtk typelibs |
+| app-misc/wine | compatibility layer | autotools | minimal 64-bit Wine 11.0 built from source (`--enable-win64`) |
+| games-misc/proton-ge | compatibility layer | vendor binary repack | GE-Proton in `compatibilitytools.d`; bundled Wine-GE runs 64-bit PE |
 | net-im/discord | binary blob | repackaging | `[build] binary = true`; **version pin expires** — bump `pkg-meta.toml` + `source.toml` together |
 | app-shells/bash | shell | autotools | the chrootable set's `/bin/sh` equivalent |
 | sys-apps/coreutils | core tools | autotools | large configure+compile |

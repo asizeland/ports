@@ -1,0 +1,29 @@
+name = "steam"
+version = "1.0.0.87"
+category = "games-misc"
+
+# Valve's official Linux launcher tarball (steam_latest.tar.gz). The URL
+# is unversioned like net-im/discord's, so there is no watch.toml — bump
+# version (from debian/changelog) + sha256 together by hand. The 32-bit
+# Steam client bootstrap downloads its runtime into the user's Steam
+# directory on first launch; the system needs 32-bit loader support
+# (ld-linux.so.2) or Steam's bundled runtime container to execute it.
+[dependencies]
+runtime = ["glibc", "bash", "python3"]
+
+[[source]]
+url = "https://repo.steampowered.com/steam/archive/precise/steam_latest.tar.gz"
+filename = "steam_latest.tar.gz"
+sha256 = "649375d2f9377f8009aaf3e2ff09978041eb9114897d9c5a3886f1d82e27ba1f"
+
+[build]
+binary = true
+system = "custom"
+
+[scripts]
+install = '''
+tar xzf steam_latest.tar.gz
+make -C steam-launcher DESTDIR="$PKGDIR" PREFIX=/usr \
+    install-bin install-docs install-icons install-bootstrap \
+    install-desktop install-appdata
+'''
