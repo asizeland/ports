@@ -5,7 +5,7 @@ category = "media-libs"
 [dependencies]
 link = ["glib", "freetype", "libpng", "zlib"]
 runtime = ["glibc", "glib", "freetype", "libpng", "zlib"]
-build = ["meson", "ninja", "python3", "pkgconf"]
+build = ["meson", "ninja", "python3", "pkgconf", "gobject-introspection"]
 
 [[source]]
 url = "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz"
@@ -13,4 +13,4 @@ sha256 = "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb"
 
 [build]
 system = "meson"
-configure_args = ["-Dglib=enabled", "-Dgobject=enabled", "-Dfreetype=enabled", "-Dcairo=disabled", "-Dchafa=disabled", "-Dicu=disabled", "-Dgraphite2=disabled", "-Dtests=disabled", "-Dintrospection=disabled", "-Ddocs=disabled", "-Dutilities=disabled"]
+configure_args = ["-Dglib=enabled", "-Dgobject=enabled", "-Dfreetype=enabled", "-Dcairo=disabled", "-Dchafa=disabled", "-Dicu=disabled", "-Dgraphite2=disabled", "-Dtests=disabled", "-Dintrospection=enabled", "-Ddocs=disabled", "-Dutilities=disabled"]

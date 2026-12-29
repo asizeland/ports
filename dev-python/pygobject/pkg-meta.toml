@@ -1,0 +1,32 @@
+name = "pygobject"
+version = "3.58.2"
+category = "dev-python"
+
+# PyGObject (`import gi`) built with meson against GLib's libgirepository-2.0
+# (GLib >=2.80 ships girepository-2.0). Python C extension installed into
+# the packaged python3.13 site-packages.
+[dependencies]
+link = ["glib", "libffi", "cairo"]
+runtime = ["glibc", "glib", "python3", "libffi", "cairo"]
+build = ["meson", "ninja", "python3", "pkgconf", "pycairo", "zlib", "libpng", "fontconfig", "expat", "freetype", "libX11", "libXext", "libXrender", "libxcb", "pixman", "xorgproto"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/1b/88/24aad4769bf866b5c408963912bfe79ddc9455c99c6489eb7ee2c17380bf/pygobject-3.58.2.tar.gz"
+sha256 = "8247a76cf09b259e604d2d57320aecd5f4e904c20ce85604030f8678e3ea49e9"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf pygobject-3.58.2.tar.gz
+meson setup pygobject-3.58.2 pyg-build \
+    --prefix=/usr --libdir=/usr/lib --buildtype=release \
+    -Ddefault_library=shared \
+    -Dpython=/pkg/deps/python3/usr/bin/python3 \
+    -Dpycairo=enabled -Dtests=false
+ninja -C pyg-build
+'''
+install = '''
+DESTDIR="$PKGDIR" ninja -C pyg-build install
+'''

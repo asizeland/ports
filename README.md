@@ -78,6 +78,14 @@ error.
 | dev-util/ninja | build tool | bootstrap script (C++) | `-static-libstdc++` — no packaged libstdc++ until stage 2 |
 | dev-libs/pcre2 | regex library | autotools | glib's regex backend |
 | dev-libs/glib | C utility library | meson | the first meson consumer in the tree |
+| dev-libs/gobject-introspection | introspection tools | meson | `g-ir-scanner`, `libgirepository-1.0` and base GLib typelibs |
+| dev-python/pygobject | Python bindings | meson | `import gi` against GLib's `girepository-2.0`, with pycairo overrides |
+| dev-python/pycairo | cairo Python bindings | meson | `import cairo` + `py3cairo.h`/`py3cairo.pc` |
+| dev-python/dbus-python | D-Bus Python bindings | meson | `import dbus` and `dbus.mainloop.glib` |
+| sys-apps/file | MIME/file-type lib + tool | autotools | `libmagic.so.1` + `magic.mgc`; used by Lutris magic detection |
+| dev-libs/vulkan-headers | Vulkan headers/registry | cmake | headers, `vk.xml`, `Vulkan::Headers` CMake config |
+| dev-libs/vulkan-loader | Vulkan loader | cmake | `libvulkan.so.1` minimal headless WSI loader |
+| sys-libs/lib32-glibc | 32-bit C runtime | autotools | `/usr/lib32` 32-bit libc + `/lib/ld-linux.so.2` from source glibc |
 | sys-apps/dbus | message bus | meson | system bus; NM talks to wpa_supplicant over it |
 | sys-apps/kmod | kernel module tools | meson | modprobe/insmod in /usr/sbin; PKCS#7 via openssl |
 | sys-fs/eudev | device manager | autotools | libudev + udevadm |
@@ -126,6 +134,8 @@ error.
 | x11-apps/xinit, xauth, xterm | session tools and terminal | autotools | working `startx` launch path and Xauthority setup |
 | x11-libs/gtk3 | GUI toolkit | meson | GTK 3 X11 backend, accessibility, MIME data, and base icon theme |
 | dev-python/mako, markupsafe, packaging, pyyaml | build-time Python modules | install-only | Mesa's template, version, and YAML build requirements |
+| dev-python/setuptools | Python packaging tooling | install-only wheel | pure-Python wheel into site-packages; meson Python module check |
+| dev-python/{certifi,distro,requests,urllib3,idna,charset-normalizer} | pure-Python HTTP/config modules | install-only wheel | pinned PyPI wheels into site-packages for Lutris runner imports |
 | x11-drivers/nvidia-drivers | proprietary GPU driver | vendor run archive + Kbuild | RTX 4070-capable 595.112.07; kernel modules, Xorg driver, and GLX extension |
 | sys-apps/base-files | filesystem hierarchy | install-only | standard directories, compatibility links, locked system accounts, and NSS configuration; no machine-specific configuration |
 | xfce-base/xfce4-meta | complete XFCE 4.20 desktop | meta-package | session, panel, window manager, Thunar, settings, terminal, notifications, power, screensaver, thumbnails, and removable-media integration |

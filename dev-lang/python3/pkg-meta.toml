@@ -10,8 +10,9 @@ sha256 = "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68"
 # runtime system. ensurepip is off: pip is not packaged. ctypes gets
 # libffi, https gets openssl, xml gets expat, compression gets zlib.
 [dependencies]
-link = ["openssl", "libffi", "expat", "zlib"]
-runtime = ["glibc", "openssl", "libffi", "expat", "zlib"]
+link = ["openssl", "libffi", "expat", "zlib", "sqlite", "xz", "bzip2"]
+runtime = ["glibc", "openssl", "libffi", "expat", "zlib", "sqlite", "xz", "bzip2"]
+build = ["sqlite", "xz", "bzip2", "pkgconf"]
 
 [build]
 system = "custom"
@@ -22,14 +23,11 @@ tar xJf Python-3.13.18.tar.xz
 cd Python-3.13.18
 # The optional stdlib modules must not auto-detect the HOST: on foreign
 # roots the read-only host binds expose libreadline/libbz2/liblzma/
-# libsqlite3/ncurses/libgdbm/libuuid, and configure would happily link
-# them undeclared (gate-fatal). Only openssl/libffi/expat/zlib are
-# declared, so everything else is pre-seeded "n/a" (detection skipped,
-# module not built).
+# ncurses/libgdbm/libuuid, and configure would happily link them
+# undeclared (gate-fatal). Only openssl/libffi/expat/zlib/sqlite/xz/bzip2
+# are declared, so everything else is pre-seeded "n/a" (detection
+# skipped, module not built). sqlite3/lzma/bz2 enabled for Lutris.
 py_cv_module_readline=n/a \
-py_cv_module__bz2=n/a \
-py_cv_module__lzma=n/a \
-py_cv_module__sqlite3=n/a \
 py_cv_module__curses=n/a \
 py_cv_module__curses_panel=n/a \
 py_cv_module__gdbm=n/a \
@@ -40,8 +38,8 @@ py_cv_module__tkinter=n/a \
 ./configure --prefix=/usr --enable-shared \
     --with-ensurepip=no \
     --with-openssl=/pkg/deps/openssl/usr \
-    CPPFLAGS="-I/pkg/deps/libffi/usr/include -I/pkg/deps/expat/usr/include -I/pkg/deps/zlib/usr/include" \
-    LDFLAGS="-L/pkg/deps/libffi/usr/lib -L/pkg/deps/expat/usr/lib -L/pkg/deps/zlib/usr/lib"
+    CPPFLAGS="-I/pkg/deps/libffi/usr/include -I/pkg/deps/expat/usr/include -I/pkg/deps/zlib/usr/include -I/pkg/deps/sqlite/usr/include -I/pkg/deps/bzip2/usr/include -I/pkg/deps/xz/usr/include" \
+    LDFLAGS="-L/pkg/deps/libffi/usr/lib -L/pkg/deps/expat/usr/lib -L/pkg/deps/zlib/usr/lib -L/pkg/deps/sqlite/usr/lib -L/pkg/deps/bzip2/usr/lib -L/pkg/deps/xz/usr/lib"
 make
 '''
 install = '''

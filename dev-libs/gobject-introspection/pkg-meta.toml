@@ -1,0 +1,86 @@
+name = "gobject-introspection"
+version = "1.86.0"
+category = "dev-libs"
+
+[dependencies]
+link = ["glib", "libffi"]
+runtime = ["glibc", "glib", "libffi"]
+build = ["meson", "ninja", "python3", "pkgconf", "libffi", "setuptools", "packaging"]
+
+[[source]]
+url = "https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz"
+sha256 = "920d1a3fcedeadc32acff95c2e203b319039dd4b4a08dd1a2dfd283d19c0b9ae"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+mkdir -p "$PWD/.pyboot"
+printf '%s\n' "import os; os.environ.get('SETUPTOOLS_USE_DISTUTILS', 'local') == 'local' and __import__('_distutils_hack').add_shim()" > "$PWD/.pyboot/sitecustomize.py"
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages${PYTHONPATH:+:$PYTHONPATH}"
+tar xJf gobject-introspection-1.86.0.tar.xz
+meson setup gobject-introspection-1.86.0 gi-build \
+    --prefix=/usr --libdir=/usr/lib --buildtype=release \
+    -Ddefault_library=shared \
+    -Dpython=/pkg/deps/python3/usr/bin/python3 \
+    -Dcairo=disabled -Ddoctool=disabled -Dgtk_doc=false -Dtests=false
+ninja -C gi-build
+ninja -C gi-build gir/Gio-2.0.gir gir/GLib-2.0.typelib gir/GObject-2.0.typelib gir/Gio-2.0.typelib gir/GModule-2.0.gir gir/GModule-2.0.typelib
+'''
+install = '''
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+DESTDIR="$PKGDIR" ninja -C gi-build install
+mkdir -p "$PKGDIR/usr/lib/girepository-1.0" "$PKGDIR/usr/share/gir-1.0"
+for ns in GLib GObject GModule Gio; do
+    cp "gi-build/gir/${ns}-2.0.typelib" "$PKGDIR/usr/lib/girepository-1.0/"
+    cp "gi-build/gir/${ns}-2.0.gir" "$PKGDIR/usr/share/gir-1.0/"
+done
+# Python 3.12+ removed stdlib distutils, which giscanner/utils.py imports.
+# Bundle setuptools' _distutils privately for g-ir-scanner so callers do
+# not need PYTHONPATH or setuptools build deps.
+mkdir -p "$PKGDIR/usr/lib/gobject-introspection/py-shim"
+cp -r /pkg/deps/setuptools/usr/lib/python3.13/site-packages/setuptools/_distutils \
+    "$PKGDIR/usr/lib/gobject-introspection/py-shim/distutils"
+cp -r /pkg/deps/packaging/usr/lib/python3.13/site-packages/packaging \
+    "$PKGDIR/usr/lib/gobject-introspection/py-shim/packaging"
+PKGDIR_ENV="$PKGDIR" /pkg/deps/python3/usr/bin/python3 - <<'EOF'
+import os
+p = os.path.join(os.environ["PKGDIR_ENV"], "usr/bin/g-ir-scanner")
+s = open(p).read()
+marker = "pylibdir = os.path.abspath(os.path.join(filedir, '..', 'lib', 'gobject-introspection'))"
+assert marker in s
+extra = (
+    "\nsys.path.insert(0, os.path.join(pylibdir, 'py-shim'))"
+    "\nimport glob as _glob"
+    "\n_girs = sorted(_glob.glob('/pkg/deps/*/usr/share/gir-1.0'))"
+    "\nfor _d in _girs: sys.argv.insert(1, '--add-include-path=' + _d)"
+    "\n_tls = sorted(_glob.glob('/pkg/deps/*/usr/lib/girepository-1.0'))"
+    "\nos.environ['GI_TYPELIB_PATH'] = ':'.join(_tls + ([os.environ['GI_TYPELIB_PATH']] if os.environ.get('GI_TYPELIB_PATH') else []))"
+)
+s = s.replace(marker, marker + extra, 1)
+open(p, "w").write(s)
+EOF
+
+# Same dep-root discovery for the C g-ir-compiler via a pure-sh wrapper.
+mv "$PKGDIR/usr/bin/g-ir-compiler" \
+   "$PKGDIR/usr/lib/gobject-introspection/g-ir-compiler.real"
+cat > "$PKGDIR/usr/bin/g-ir-compiler" <<'WRAP'
+#!/bin/sh
+d=${0%/*}
+xdirs=
+for s in /pkg/deps/*/usr/share; do
+    [ -d "$s" ] || continue
+    xdirs="${xdirs:+$xdirs:}$s"
+done
+export XDG_DATA_DIRS="${xdirs:+$xdirs:}${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+tdirs=
+for t in /pkg/deps/*/usr/lib/girepository-1.0; do
+    [ -d "$t" ] || continue
+    tdirs="${tdirs:+$tdirs:}$t"
+done
+export GI_TYPELIB_PATH="${tdirs:+$tdirs:}${GI_TYPELIB_PATH:-}"
+exec "$d/../lib/gobject-introspection/g-ir-compiler.real" "$@"
+WRAP
+chmod 755 "$PKGDIR/usr/bin/g-ir-compiler"
+'''

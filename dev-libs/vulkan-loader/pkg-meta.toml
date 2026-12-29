@@ -1,0 +1,40 @@
+name = "vulkan-loader"
+version = "1.4.370"
+category = "dev-libs"
+
+# Khronos Vulkan ICD loader (libvulkan.so.1). Headless/minimal WSI: all
+# X11/Wayland surface extensions are off so the loader links only glibc
+# and dlopens ICDs/layers from /usr/share/vulkan and /usr/lib at runtime.
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["cmake", "make", "vulkan-headers", "python3", "pkgconf"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+filename = "vulkan-loader-1.4.370.0.tar.gz"
+sha256 = "9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf vulkan-loader-1.4.370.0.tar.gz
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/python3/usr/bin:$PATH"
+cmake -S Vulkan-Loader-vulkan-sdk-1.4.370.0 -B vk-loader-build \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_DATADIR=share \
+    -DCMAKE_PREFIX_PATH=/pkg/deps/vulkan-headers/usr \
+    -DVULKAN_HEADERS_INSTALL_DIR=/pkg/deps/vulkan-headers/usr \
+    -DPython3_EXECUTABLE=/pkg/deps/python3/usr/bin/python3 \
+    -DBUILD_TESTS=OFF -DBUILD_WERROR=OFF \
+    -DBUILD_WSI_XCB_SUPPORT=OFF -DBUILD_WSI_XLIB_SUPPORT=OFF \
+    -DBUILD_WSI_XLIB_XRANDR_SUPPORT=OFF -DBUILD_WSI_WAYLAND_SUPPORT=OFF \
+    -DBUILD_WSI_DIRECTFB_SUPPORT=OFF
+cmake --build vk-loader-build
+'''
+install = '''
+export PATH="/pkg/deps/cmake/usr/bin:$PATH"
+DESTDIR="$PKGDIR" cmake --install vk-loader-build
+'''
