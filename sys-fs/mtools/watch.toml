@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://ftpmirror.gnu.org/gnu/mtools/"
+regex = 'mtools-([0-9.]+)\.tar\.gz'
+stable_regex = '^[0-9]+\.[0-9]+\.[0-9]+$'
+url_template = "https://ftpmirror.gnu.org/gnu/mtools/mtools-{version}.tar.gz"

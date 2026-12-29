@@ -1,0 +1,27 @@
+name = "mtools"
+version = "4.0.51"
+category = "sys-fs"
+
+# FAT manipulation tools (mformat, mcopy, mdir, ...) that operate on
+# filesystem images and partitions without mounting them; used by boot
+# media builders and bootloader install helpers.
+[dependencies]
+runtime = ["glibc"]
+
+[[source]]
+url = "https://ftpmirror.gnu.org/gnu/mtools/mtools-4.0.51.tar.gz"
+sha256 = "368d0b601724513f14feed232c4deba0cf24167fdab58dd5eb3f5938e42fb817"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf mtools-4.0.51.tar.gz
+cd mtools-4.0.51
+./configure --prefix=/usr --sysconfdir=/etc --disable-nls
+make
+'''
+install = '''
+make -C mtools-4.0.51 DESTDIR="$PKGDIR" install
+'''
