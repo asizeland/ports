@@ -3,7 +3,7 @@ version = "1.4.1"
 category = "sys-power"
 
 [dependencies]
-runtime = ["glibc", "coreutils"]
+runtime = ["glibc"]
 build = ["make"]
 
 [[source]]
