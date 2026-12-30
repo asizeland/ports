@@ -1,0 +1,42 @@
+name = "grub"
+version = "2.14"
+category = "sys-boot"
+
+# Legacy BIOS (i386-pc) GRUB: grub-install, grub-mkimage, grub-mkconfig and
+# the i386-pc modules under /usr/lib/grub/i386-pc. Optional host libraries
+# (freetype, device-mapper, liblzma, libzfs, SDL) are disabled so host
+# tools do not acquire undeclared library linkage.
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["pkgconf"]
+
+[[source]]
+url = "https://ftpmirror.gnu.org/gnu/grub/grub-2.14.tar.xz"
+sha256 = "bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xJf grub-2.14.tar.xz
+cd grub-2.14
+export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
+export PKG_CONFIG_LIBDIR="/pkg/deps/grub-none-pc"
+./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc \
+    --target=i386 --with-platform=pc \
+    --disable-werror --disable-nls \
+    --disable-grub-mkfont --disable-grub-themes --disable-grub-mount \
+    --disable-device-mapper --disable-liblzma --disable-libzfs \
+    --disable-grub-protect \
+    CPPFLAGS="-I/pkg/deps/glibc/usr/include" \
+    LDFLAGS="-L/pkg/deps/glibc/usr/lib"
+# With binutils' -Wl,-N layout the ELF headers share the start of the text
+# segment, pushing .text to link_addr + header_size; grub-mkimage rejects
+# any kernel.img whose first .text section is not at link_addr (0x9000).
+make TARGET_IMG_LDFLAGS="-Wl,-N -Wl,--section-start=.text=0x9000"
+'''
+install = '''
+make -C grub-2.14 DESTDIR="$PKGDIR" install
+'''

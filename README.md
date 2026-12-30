@@ -56,6 +56,9 @@ error.
 | sys-apps/sed | text tool | managed autotools | single-file `pkg-meta.toml` example |
 | sys-apps/gawk | text tool | autotools | |
 | sys-apps/tar | archiver | autotools | |
+| sys-boot/grub | bootloader | autotools | `i386-pc` legacy BIOS GRUB and module tree |
+| sys-fs/dosfstools | FAT tools | autotools | `mkfs.vfat`/`fsck.vfat` for boot/FAT partitions |
+| sys-fs/mtools | FAT image tools | autotools | mountless FAT manipulation for boot media |
 | sys-apps/gzip | compressor | autotools | |
 | sys-apps/xz | compressor + liblzma | autotools | watched via git tags |
 | sys-apps/sysvinit | init system | plain Makefile | links libxcrypt (`sulogin`); boots as PID 1 |

@@ -1,0 +1,27 @@
+name = "dosfstools"
+version = "4.2"
+category = "sys-fs"
+
+# mkfs.fat/mkfs.vfat and fsck.fat/fsck.vfat for FAT filesystems on boot
+# media, data partitions, and EFI System Partitions.
+[dependencies]
+runtime = ["glibc"]
+
+[[source]]
+url = "https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz"
+sha256 = "64926eebf90092dca21b14259a5301b7b98e7b1943e8a201c7d726084809b527"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf dosfstools-4.2.tar.gz
+cd dosfstools-4.2
+./configure --prefix=/usr --libdir=/usr/lib --enable-compat-symlinks \
+    --disable-nls
+make
+'''
+install = '''
+make -C dosfstools-4.2 DESTDIR="$PKGDIR" install
+'''
