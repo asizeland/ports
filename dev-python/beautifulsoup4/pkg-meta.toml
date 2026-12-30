@@ -1,0 +1,21 @@
+name = "beautifulsoup4"
+version = "4.15.0"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "soupsieve", "typing-extensions"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/88/c6/92fcd42f1ba33e1184263f25bfabf3d27c383410470f169e4b8163bf9c17/beautifulsoup4-4.15.0-py3-none-any.whl"
+filename = "beautifulsoup4-4.15.0-py3-none-any.whl"
+sha256 = "d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e beautifulsoup4-4.15.0-py3-none-any.whl "$DEST"
+'''

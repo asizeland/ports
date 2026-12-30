@@ -8,7 +8,7 @@ category = "games-misc"
 # installed from wheels/setuptools packages; helper CLIs (7z, cabextract,
 # unzip, fuser, pgrep, xrandr, lspci, glxinfo) come from runtime deps.
 [dependencies]
-runtime = ["glibc", "python3", "glib", "gdk-pixbuf", "pango", "gtk3", "gobject-introspection", "pygobject", "pycairo", "dbus-python", "pyyaml", "lxml", "pillow", "requests", "urllib3", "certifi", "distro", "hicolor-icon-theme", "webkitgtk", "psmisc", "procps-ng", "file", "curl", "vulkan-loader", "wine", "xrandr", "pciutils", "7zip", "cabextract", "unzip", "mesa-utils"]
+runtime = ["glibc", "python3", "glib", "gdk-pixbuf", "pango", "gtk3", "gobject-introspection", "pygobject", "pycairo", "dbus-python", "pyyaml", "lxml", "pillow", "requests", "urllib3", "certifi", "distro", "hicolor-icon-theme", "webkitgtk", "psmisc", "procps-ng", "file", "curl", "vulkan-loader", "wine", "xrandr", "pciutils", "7zip", "cabextract", "unzip", "mesa-utils", "evdev", "pefile", "pypresence", "python-magic", "setproctitle", "protobuf", "moddb"]
 build = ["python3"]
 
 [[source]]

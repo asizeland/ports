@@ -103,6 +103,9 @@ error.
 | dev-libs/boost | Boost C++ subset | b2 | shared filesystem/system/program_options/iostreams/date_time libs for innoextract |
 | games-misc/winetricks | Wine prefix helper | shell script | `winetricks` script with extract/HTTP runtime deps |
 | dev-python/evdev | Linux input Python bindings | setuptools | `evdev`/`UInput` C extensions for Lutris joypad support |
+| dev-python/{pefile,protobuf,pypresence,python-magic} | Python pure wheels | wheel extract | PE icon parsing, protobuf, Discord RPC IPC and libmagic ctypes wrapper |
+| dev-python/{lxml,pillow,...} plus {cffi,pycurl,curl-cffi,brotli,setproctitle,xxhash} | Python C/native extensions | setuptools/wheel | libffi/libcurl/Brotli/PE extensions and static libcurl-impersonate wheel |
+| dev-python/{curl-adapter,moddb,beautifulsoup4,soupsieve,typing-extensions,six,python-xlib,pycparser,pkgconfig} | Python helper wheels | wheel extract | `moddb`/`curl_adapter` import chain and `python-xlib` pure-Python X11 client |
 | sys-apps/dbus | message bus | meson | system bus; NM talks to wpa_supplicant over it |
 | sys-apps/kmod | kernel module tools | meson | modprobe/insmod in /usr/sbin; PKCS#7 via openssl |
 | sys-fs/eudev | device manager | autotools | libudev + udevadm |

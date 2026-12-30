@@ -1,0 +1,21 @@
+name = "pefile"
+version = "2024.8.26"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/54/16/12b82f791c7f50ddec566873d5bdd245baa1491bac11d15ffb98aecc8f8b/pefile-2024.8.26-py3-none-any.whl"
+filename = "pefile-2024.8.26-py3-none-any.whl"
+sha256 = "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e pefile-2024.8.26-py3-none-any.whl "$DEST"
+'''

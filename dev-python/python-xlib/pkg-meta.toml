@@ -1,0 +1,21 @@
+name = "python-xlib"
+version = "0.33"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "six"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/fc/b8/ff33610932e0ee81ae7f1269c890f697d56ff74b9f5b2ee5d9b7fa2c5355/python_xlib-0.33-py2.py3-none-any.whl"
+filename = "python_xlib-0.33-py2.py3-none-any.whl"
+sha256 = "c3534038d42e0df2f1392a1b30a15a4ff5fdc2b86cfa94f072bf11b10a164398"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e python_xlib-0.33-py2.py3-none-any.whl "$DEST"
+'''

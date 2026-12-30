@@ -1,0 +1,25 @@
+name = "curl-cffi"
+version = "0.16.3"
+category = "dev-python"
+
+# Wheel repack: _wrapper.abi3.so statically links libcurl-impersonate and
+# DT_NEEDEDs only glibc; curl-adapter (used by moddb) requires cffi bindings.
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc", "python3", "cffi", "certifi"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/72/01/2bbf141baa0fc3921d31a90de5465b7a94188845a8fe84dee86bf7bd90f1/curl_cffi-0.16.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+filename = "curl_cffi-0.16.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+sha256 = "a875a661e2f9a949be29454880bbb9553307a487c4c08819738298cf5c1622e2"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e curl_cffi-0.16.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl "$DEST"
+'''

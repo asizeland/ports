@@ -1,0 +1,21 @@
+name = "soupsieve"
+version = "4.1.6"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/68/61/738a07f9d9db838bb0b81d3c99f3e0c812cbff141863174fcd6d5dea5517/soupsieve-4.1.6-py3-none-any.whl"
+filename = "soupsieve-4.1.6-py3-none-any.whl"
+sha256 = "85558f511c7d71e6695637939f3ff5997d54100abeca44df0d02903fe9368808"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e soupsieve-4.1.6-py3-none-any.whl "$DEST"
+'''

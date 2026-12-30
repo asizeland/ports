@@ -1,0 +1,47 @@
+name = "pycurl"
+version = "7.49.1"
+category = "dev-python"
+
+[dependencies]
+link = ["glibc", "curl", "openssl"]
+runtime = ["glibc", "curl", "openssl"]
+build = ["python3", "setuptools", "curl", "pkgconf", "openssl"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/53/41/6314ccca5560f04b928ef865014f54fd8fe57b14bf2cad94e368076e2754/pycurl-7.49.1.tar.gz"
+filename = "pycurl-7.49.1.tar.gz"
+sha256 = "585a18be40347ac9129efa41dec37e7250fb3f204d88be91cee77284e327a899"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf pycurl-7.49.1.tar.gz
+mkdir -p "$PWD/.pyboot"
+printf '%s\n' "import os; os.environ.get('SETUPTOOLS_USE_DISTUTILS', 'local') == 'local' and __import__('_distutils_hack').add_shim()" > "$PWD/.pyboot/sitecustomize.py"
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+export CPPFLAGS="-I/pkg/deps/curl/usr/include"
+export LDFLAGS="-L/pkg/deps/curl/usr/lib"
+cd pycurl-7.49.1
+/pkg/deps/python3/usr/bin/python3 - <<'PYEOF'
+import re
+from pathlib import Path
+p = Path("pyproject.toml")
+if p.exists():
+    s = p.read_text()
+    s = re.sub(r'(?m)^license\s*=\s*"([^"]+)"$', r'license = {text = "\1"}', s)
+    s = re.sub(r'(?m)^license-files\s*=.*$', '', s)
+    p.write_text(s)
+PYEOF
+export CURL_CONFIG=/pkg/deps/curl/usr/bin/curl-config
+export PATH="/pkg/deps/curl/usr/bin:$PATH"
+python3 setup.py build
+'''
+install = '''
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+cd pycurl-7.49.1
+export CURL_CONFIG=/pkg/deps/curl/usr/bin/curl-config
+export PATH="/pkg/deps/curl/usr/bin:$PATH"
+python3 setup.py install --root="$PKGDIR" --prefix=/usr --skip-build
+'''
