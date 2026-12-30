@@ -1,0 +1,28 @@
+name = "ruby"
+version = "3.3.6"
+category = "dev-lang"
+
+[dependencies]
+link = ["glibc", "openssl", "zlib", "libyaml"]
+runtime = ["glibc", "openssl", "zlib", "libyaml"]
+build = ["make", "pkgconf", "openssl", "zlib", "libyaml"]
+
+[[source]]
+url = "https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.6.tar.xz"
+sha256 = "540975969d1af42190d26ff629bc93b1c3f4bffff4ab253e245e125085e66266"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf ruby-3.3.6.tar.xz
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cd ruby-3.3.6
+./configure --prefix=/usr --libdir=/usr/lib --disable-install-doc --disable-install-rdoc
+make -j10
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C ruby-3.3.6 DESTDIR="$PKGDIR" install
+'''

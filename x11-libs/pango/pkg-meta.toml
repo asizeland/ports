@@ -5,7 +5,7 @@ category = "x11-libs"
 [dependencies]
 link = ["cairo", "fontconfig", "freetype", "fribidi", "glib", "harfbuzz"]
 runtime = ["glibc", "cairo", "fontconfig", "freetype", "fribidi", "glib", "harfbuzz"]
-build = ["meson", "ninja", "python3", "pkgconf", "xorgproto"]
+build = ["meson", "ninja", "python3", "pkgconf", "xorgproto", "gobject-introspection"]
 
 [[source]]
 url = "https://download.gnome.org/sources/pango/1.56/pango-1.56.4.tar.xz"
@@ -13,4 +13,4 @@ sha256 = "17065e2fcc5f5a5bdbffc884c956bfc7c451a96e8c4fb2f8ad837c6413cb5a01"
 
 [build]
 system = "meson"
-configure_args = ["-Dcairo=enabled", "-Dfontconfig=enabled", "-Dfreetype=enabled", "-Dxft=disabled", "-Dlibthai=disabled", "-Dsysprof=disabled", "-Dintrospection=disabled", "-Dbuild-testsuite=false", "-Dbuild-examples=false", "-Dman-pages=false", "-Ddocumentation=false"]
+configure_args = ["-Dcairo=enabled", "-Dfontconfig=enabled", "-Dfreetype=enabled", "-Dxft=disabled", "-Dlibthai=disabled", "-Dsysprof=disabled", "-Dintrospection=enabled", "-Dbuild-testsuite=false", "-Dbuild-examples=false", "-Dman-pages=false", "-Ddocumentation=false"]

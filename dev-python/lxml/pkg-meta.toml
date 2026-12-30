@@ -1,0 +1,35 @@
+name = "lxml"
+version = "6.2.1"
+category = "dev-python"
+
+[dependencies]
+link = ["glibc", "libxml2", "libxslt", "zlib"]
+runtime = ["glibc", "libxml2", "libxslt", "zlib"]
+build = ["python3", "setuptools", "pkgconf", "libxml2", "libxslt", "zlib"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz"
+sha256 = "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf lxml-6.2.1.tar.gz
+mkdir -p "$PWD/.pyboot"
+printf '%s\n' "import os; os.environ.get('SETUPTOOLS_USE_DISTUTILS', 'local') == 'local' and __import__('_distutils_hack').add_shim()" > "$PWD/.pyboot/sitecustomize.py"
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+export XML2_CONFIG=/pkg/deps/libxml2/usr/bin/xml2-config
+export XSLT_CONFIG=/pkg/deps/libxslt/usr/bin/xslt-config
+export PATH="/pkg/deps/libxml2/usr/bin:/pkg/deps/libxslt/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+export CPPFLAGS="-I/pkg/deps/libxml2/usr/include/libxml2 -I/pkg/deps/libxslt/usr/include -I/pkg/deps/zlib/usr/include"
+export LDFLAGS="-L/pkg/deps/libxml2/usr/lib -L/pkg/deps/libxslt/usr/lib -L/pkg/deps/zlib/usr/lib"
+cd lxml-6.2.1
+python3 setup.py build
+'''
+install = '''
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+cd lxml-6.2.1
+python3 setup.py install --root="$PKGDIR" --prefix=/usr --skip-build
+'''

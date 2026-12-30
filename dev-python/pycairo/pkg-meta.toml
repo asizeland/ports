@@ -1,0 +1,32 @@
+name = "pycairo"
+version = "1.29.2"
+category = "dev-python"
+
+# Python cairo bindings (`import cairo`) built with meson against the
+# packaged cairo C library; also ships py3cairo.h and py3cairo.pc so
+# PyGObject can enable its cairo overrides.
+[dependencies]
+link = ["cairo"]
+runtime = ["glibc", "cairo", "python3"]
+build = ["meson", "ninja", "python3", "pkgconf", "zlib", "libpng", "fontconfig", "expat", "freetype", "libX11", "libXext", "libXrender", "libxcb", "pixman", "xorgproto"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/bb/5e/19ab2572981a996ce96b853a189d2dcced40506b67d9555a7568457abcf2/pycairo-1.29.2.tar.gz"
+sha256 = "3e69fff74fe64f5ba2dfa31f67c6bdf26413342574047437d2ac520d35e9a489"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf pycairo-1.29.2.tar.gz
+meson setup pycairo-1.29.2 pycairo-build \
+    --prefix=/usr --libdir=/usr/lib --buildtype=release \
+    -Ddefault_library=shared \
+    -Dpython=/pkg/deps/python3/usr/bin/python3 \
+    -Dtests=false -Dno-x11=true
+ninja -C pycairo-build
+'''
+install = '''
+DESTDIR="$PKGDIR" ninja -C pycairo-build install
+'''

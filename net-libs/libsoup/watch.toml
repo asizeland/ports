@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://download.gnome.org/sources/libsoup/2.74/"
+regex = 'libsoup-(2\.74\.[0-9]+)\.tar\.xz'
+url_template = "https://download.gnome.org/sources/libsoup/2.74/libsoup-{version}.tar.xz"

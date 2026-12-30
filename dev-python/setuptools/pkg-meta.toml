@@ -1,0 +1,27 @@
+name = "setuptools"
+version = "74.1.3"
+category = "dev-python"
+
+# Official pure-Python wheel unpacked straight into site-packages: needs
+# no pip/ensurepip bootstrap. Provides `setuptools` (and `_distutils_hack`)
+# for meson builds such as gobject-introspection on Python >=3.12.
+[dependencies]
+runtime = ["python3"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/14/37/166aba5a70924e574eb0aec9f7ec227ac0d7ae72dd2f823675365172120d/setuptools-74.1.3-py3-none-any.whl"
+filename = "setuptools-74.1.3-py3-none-any.whl"
+sha256 = "1cfd66bfcf197bce344da024c8f5b35acc4dcb7ca5202246a75296b4883f6851"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+for w in setuptools-*.whl; do
+    /pkg/deps/python3/usr/bin/python3 -m zipfile -e "$w" "$DEST"
+done
+'''

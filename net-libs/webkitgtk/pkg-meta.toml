@@ -1,0 +1,105 @@
+name = "webkitgtk"
+version = "2.46.6"
+category = "net-libs"
+
+# WebKitGTK built with USE_SOUP2=ON for the webkit2gtk-4.0 ABI and the
+# WebKit2-4.0 GObject typelib (consumed by Lutris's WebConnectDialog).
+# Media (GStreamer), WebGL/ANGLE, Skia (Cairo used instead), Wayland and
+# optional format/crypto extras are disabled to keep the offline dep set
+# closed and the source build tractable.
+[dependencies]
+link = ["glibc", "gcc", "glib", "gtk3", "cairo", "gdk-pixbuf", "pango", "harfbuzz", "icu", "libxml2", "libxslt", "libsoup", "sqlite", "libjpeg", "libpng", "libepoxy", "libwebp", "libgcrypt", "libgpg-error", "libtasn1", "zlib", "fontconfig", "freetype", "at-spi2-core", "libX11", "libXext", "libXrender", "libXcomposite", "libXdamage", "libXfixes", "libXrandr", "libXt", "libXi"]
+runtime = ["glibc", "gcc", "glib", "gtk3", "cairo", "gdk-pixbuf", "pango", "harfbuzz", "icu", "libxml2", "libxslt", "libsoup", "sqlite", "libjpeg", "libpng", "libepoxy", "libwebp", "libgcrypt", "libgpg-error", "libtasn1", "zlib", "fontconfig", "freetype", "at-spi2-core", "libX11", "libXext", "libXrender", "libXcomposite", "libXdamage", "libXfixes", "libXrandr", "libXt", "libXi"]
+build = ["cmake", "make", "python3", "perl", "ruby", "pkgconf", "unifdef", "gobject-introspection", "libxml2", "glib", "xorgproto", "gperf", "gettext"]
+
+[hooks]
+operations = ["glib-schemas"]
+
+[[source]]
+url = "https://webkitgtk.org/releases/webkitgtk-2.46.6.tar.xz"
+sha256 = "f2b31de693220ba9bab76ce6ddfe5b0bfab2515cb2b0a70f3c54d4050766c32b"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf webkitgtk-2.46.6.tar.xz
+grep -qF '(${framework} STREQUAL ${_linked_into})' webkitgtk-2.46.6/Source/cmake/WebKitMacros.cmake && sed -i 's|if ((NOT _linked_into) OR (${framework} STREQUAL ${_linked_into}) OR (NOT ${_linked_into} IN_LIST ${_target}_FRAMEWORKS))|if ((NOT _linked_into) OR ("${framework}" STREQUAL "${_linked_into}") OR (NOT "${_linked_into}" IN_LIST ${_target}_FRAMEWORKS))|' webkitgtk-2.46.6/Source/cmake/WebKitMacros.cmake || true
+grep -qF 'return !aspectRatio || isnan(aspectRatio);' webkitgtk-2.46.6/Source/WebCore/rendering/RenderBox.h && sed -i 's#return !aspectRatio || isnan(aspectRatio);#return !aspectRatio || std::isnan(aspectRatio);#' webkitgtk-2.46.6/Source/WebCore/rendering/RenderBox.h || true
+grep -qF 'renderBufferFormat(request)' webkitgtk-2.46.6/Source/WebKit/UIProcess/API/glib/WebKitProtocolHandler.cpp && sed -i 's#renderBufferFormat(request)#String()#g' webkitgtk-2.46.6/Source/WebKit/UIProcess/API/glib/WebKitProtocolHandler.cpp || true
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/perl/usr/bin:/pkg/deps/ruby/usr/bin:/pkg/deps/pkgconf/usr/bin:/pkg/deps/unifdef/usr/bin:/pkg/deps/gobject-introspection/usr/bin:/pkg/deps/libxml2/usr/bin:/pkg/deps/gperf/usr/bin:/pkg/deps/gettext/usr/bin:$PATH"
+if [ ! -f "$PWD/wk-math-compat.h" ]; then
+cat > "$PWD/wk-math-compat.h" <<'EOF'
+#include <cmath>
+using std::isfinite;
+using std::isinf;
+using std::isnan;
+using std::signbit;
+EOF
+fi
+export RUBYLIB="/pkg/deps/ruby/usr/lib/ruby/3.3.0:/pkg/deps/ruby/usr/lib/ruby/3.3.0/x86_64-linux"
+export RUBYOPT="--disable-gems"
+PREFIXES=""
+for d in /pkg/deps/*/usr; do
+    if [ -z "$PREFIXES" ]; then PREFIXES="$d"; else PREFIXES="$PREFIXES;$d"; fi
+done
+cmake -S webkitgtk-2.46.6 -B webkit-build \
+    -DCMAKE_PREFIX_PATH="$PREFIXES" \
+    -DRuby_EXECUTABLE=/pkg/deps/ruby/usr/bin/ruby \
+    -DRUBY_EXECUTABLE=/pkg/deps/ruby/usr/bin/ruby \
+    -DRUBY_VERSION=3.3.6 \
+    -DRuby_INCLUDE_DIR=/pkg/deps/ruby/usr/include/ruby-3.3.0 \
+    -DRuby_CONFIG_INCLUDE_DIR=/pkg/deps/ruby/usr/include/ruby-3.3.0/x86_64-linux \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" \
+    -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" \
+    -DCMAKE_CXX_FLAGS="-include${PWD}/wk-math-compat.h" \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_INSTALL_DATADIR=share \
+    -DPython_EXECUTABLE=/pkg/deps/python3/usr/bin/python3 \
+    -DPORT=GTK \
+    -DUSE_GTK4=OFF \
+    -DUSE_SOUP2=ON \
+    -DENABLE_WAYLAND_TARGET=OFF \
+    -DENABLE_QUARTZ_TARGET=OFF \
+    -DENABLE_X11_TARGET=ON \
+    -DENABLE_DOCUMENTATION=OFF \
+    -DENABLE_INTROSPECTION=ON \
+    -DENABLE_MINIBROWSER=OFF \
+    -DENABLE_WEBDRIVER=OFF \
+    -DENABLE_PDFJS=OFF \
+    -DENABLE_API_TESTS=OFF \
+    -DENABLE_LAYOUT_TESTS=OFF \
+    -DENABLE_SPELLCHECK=OFF \
+    -DENABLE_GAMEPAD=OFF \
+    -DENABLE_SPEECH_SYNTHESIS=OFF \
+    -DENABLE_BUBBLEWRAP_SANDBOX=OFF \
+    -DENABLE_JOURNALD_LOG=OFF \
+    -DENABLE_VIDEO=OFF \
+    -DENABLE_WEB_AUDIO=OFF \
+    -DENABLE_MEDIA_RECORDER=OFF \
+    -DENABLE_MEDIA_STREAM=OFF \
+    -DENABLE_ENCRYPTED_MEDIA=OFF \
+    -DENABLE_WEB_CODECS=OFF \
+    -DUSE_AVIF=OFF \
+    -DUSE_JPEGXL=OFF \
+    -DUSE_LCMS=OFF \
+    -DUSE_WOFF2=OFF \
+    -DUSE_LIBHYPHEN=OFF \
+    -DUSE_LIBSECRET=OFF \
+    -DUSE_LIBBACKTRACE=OFF \
+    -DUSE_LIBDRM=OFF \
+    -DUSE_GBM=OFF \
+    -DUSE_SKIA=OFF \
+    -DENABLE_WEBGL=OFF \
+    -DUSE_ANGLE_EGL=OFF \
+    -DUSE_SYSTEM_SYSPROF_CAPTURE=OFF \
+    -DUSE_SYSPROF_CAPTURE=OFF
+cmake --build webkit-build --parallel 8
+'''
+install = '''
+export PATH="/pkg/deps/cmake/usr/bin:$PATH"
+DESTDIR="$PKGDIR" cmake --install webkit-build
+'''

@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://webkitgtk.org/releases/"
+regex = 'webkitgtk-(2\.46\.[0-9]+)\.tar\.xz'
+url_template = "https://webkitgtk.org/releases/webkitgtk-{version}.tar.xz"

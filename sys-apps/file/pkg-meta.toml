@@ -1,0 +1,29 @@
+name = "file"
+version = "5.48"
+category = "sys-apps"
+
+# file(1) and libmagic.so.1 with magic.mgc database; used by Lutris's
+# ctypes-based MIME/file-type detection (lutris.util.magic).
+[dependencies]
+link = ["zlib"]
+runtime = ["glibc", "zlib"]
+
+[[source]]
+url = "https://astron.com/pub/file/file-5.48.tar.gz"
+sha256 = "ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf file-5.48.tar.gz
+cd file-5.48
+./configure --prefix=/usr --libdir=/usr/lib --disable-static \
+    --disable-zlib --disable-bzlib --disable-xzlib --disable-lzlib \
+    --disable-libseccomp
+make
+'''
+install = '''
+make -C file-5.48 DESTDIR="$PKGDIR" install
+'''

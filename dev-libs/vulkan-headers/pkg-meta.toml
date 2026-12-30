@@ -1,0 +1,29 @@
+name = "vulkan-headers"
+version = "1.4.370"
+category = "dev-libs"
+
+[dependencies]
+build = ["cmake", "make"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+filename = "vulkan-headers-1.4.370.0.tar.gz"
+sha256 = "e5c30210ffe513138552c12f5e3cc98224c9982df6ed93a4b7c76e7a8524ac1e"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf vulkan-headers-1.4.370.0.tar.gz
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cmake -S Vulkan-Headers-vulkan-sdk-1.4.370.0 -B vk-headers-build \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_INCLUDEDIR=include -DCMAKE_INSTALL_DATADIR=share \
+    -DCMAKE_INSTALL_LIBDIR=lib -DVULKAN_HEADERS_ENABLE_MODULE=OFF
+cmake --build vk-headers-build
+'''
+install = '''
+export PATH="/pkg/deps/cmake/usr/bin:$PATH"
+DESTDIR="$PKGDIR" cmake --install vk-headers-build
+'''

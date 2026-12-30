@@ -1,0 +1,32 @@
+name = "pillow"
+version = "10.4.0"
+category = "dev-python"
+
+[dependencies]
+link = ["glibc", "zlib", "libjpeg", "libpng", "freetype"]
+runtime = ["glibc", "zlib", "libjpeg", "libpng", "freetype"]
+build = ["python3", "setuptools", "pkgconf", "zlib", "libjpeg", "libpng", "freetype"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/cd/74/ad3d526f3bf7b6d3f408b73fde271ec69dfac8b81341a318ce825f2b3812/pillow-10.4.0.tar.gz"
+sha256 = "166c1cd4d24309b30d61f79f4a9114b7b2313d7450912277855ff5dfd7cd4a06"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf pillow-10.4.0.tar.gz
+mkdir -p "$PWD/.pyboot"
+printf '%s\n' "import os; os.environ.get('SETUPTOOLS_USE_DISTUTILS', 'local') == 'local' and __import__('_distutils_hack').add_shim()" > "$PWD/.pyboot/sitecustomize.py"
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+export CPPFLAGS="-I/pkg/deps/zlib/usr/include -I/pkg/deps/libjpeg/usr/include -I/pkg/deps/libpng/usr/include -I/pkg/deps/freetype/usr/include/freetype2"
+export LDFLAGS="-L/pkg/deps/zlib/usr/lib -L/pkg/deps/libjpeg/usr/lib -L/pkg/deps/libpng/usr/lib -L/pkg/deps/freetype/usr/lib"
+cd pillow-10.4.0
+python3 setup.py build
+'''
+install = '''
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+cd pillow-10.4.0
+python3 setup.py install --root="$PKGDIR" --prefix=/usr --skip-build
+'''
