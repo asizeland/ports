@@ -1,0 +1,64 @@
+name = "consolekit"
+version = "1.2.7"
+category = "sys-auth"
+
+# Session tracker matching polkit's -Dsession_tracking=ConsoleKit build.
+# Provides console-kit-daemon, ck-launch-session and the optional
+# pam_ck_connector.so module. Upstream tag tarballs ship autotools sources
+# only (no generated configure), so files/ holds the upstream 1.2.7 tag
+# with host-run autoreconf output (autoconf 2.73, automake 1.19, libtool
+# 2.6.2, gettext 0.25.1) repacked deterministically for offline sandbox
+# builds.
+[dependencies]
+link = ["glib", "dbus", "libX11", "linux-pam", "zlib"]
+runtime = ["glibc", "glib", "dbus", "libX11", "linux-pam", "zlib"]
+build = ["pkgconf", "xorgproto", "libXau", "libxcb"]
+
+[[source]]
+url = "files/ConsoleKit2-1.2.7-autoreconf.tar.xz"
+filename = "ConsoleKit2-1.2.7-autoreconf.tar.xz"
+sha256 = "72c5ecbe5cdb521ebdba10d87f8aedf6f7d5512a31845d37f8c43ba6cf04935d"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xJf ConsoleKit2-1.2.7-autoreconf.tar.xz
+cd ConsoleKit2-1.2.7
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/glib/usr/bin:$PATH"
+export PKG_CONFIG_LIBDIR="/pkg/deps/dbus/usr/lib/pkgconfig:/pkg/deps/glib/usr/lib/pkgconfig:/pkg/deps/libX11/usr/lib/pkgconfig:/pkg/deps/libXau/usr/lib/pkgconfig:/pkg/deps/libxcb/usr/lib/pkgconfig:/pkg/deps/xorgproto/usr/share/pkgconfig:/pkg/deps/xorgproto/usr/lib/pkgconfig"
+./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
+    --sbindir=/usr/sbin --bindir=/usr/bin \
+    --disable-polkit --enable-pam-module --disable-udev-acl \
+    --disable-docbook-docs --disable-tests --disable-nls \
+    --with-pam-module-dir=/usr/lib/security \
+    --with-dbus-sys=/etc/dbus-1/system.d \
+    --with-dbus-services=/usr/share/dbus-1/system-services \
+    --with-rundir=/run/consolekit \
+    --with-systemdsystemunitdir=/usr/lib/tmp-ck-systemd \
+    CPPFLAGS="-I/pkg/deps/linux-pam/usr/include" \
+    LDFLAGS="-L/pkg/deps/linux-pam/usr/lib -L/pkg/deps/glib/usr/lib -L/pkg/deps/dbus/usr/lib -L/pkg/deps/libX11/usr/lib -L/pkg/deps/zlib/usr/lib"
+make
+'''
+install = '''
+make -C ConsoleKit2-1.2.7 DESTDIR="$PKGDIR" install
+rm -rf "$PKGDIR/usr/lib/tmp-ck-systemd" "$PKGDIR/usr/lib/systemd"
+mkdir -p "$PKGDIR/etc/init.d" "$PKGDIR/run/consolekit"
+cat > "$PKGDIR/etc/init.d/consolekit" <<'EOF'
+#!/sbin/openrc-run
+
+supervisor=supervise-daemon
+description="ConsoleKit session manager"
+command="/usr/sbin/console-kit-daemon"
+command_args="--no-daemon"
+command_background=false
+directory="/run/consolekit"
+
+depend() {
+	need dbus
+	after dbus
+}
+EOF
+chmod 0755 "$PKGDIR/etc/init.d/consolekit"
+'''

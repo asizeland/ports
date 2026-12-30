@@ -1,0 +1,46 @@
+name = "shadow"
+version = "4.21.1"
+category = "sys-auth"
+
+# login/su/passwd and user/group administration. util-linux is built
+# with --disable-login/--disable-su and sysvinit provides sulogin, so
+# shadow owns the interactive login tools. PAM service files for login,
+# passwd and su are owned by linux-pam and removed from this package.
+[dependencies]
+link = ["linux-pam", "libxcrypt"]
+runtime = ["glibc", "linux-pam", "libxcrypt"]
+build = ["pkgconf"]
+
+[[source]]
+url = "https://github.com/shadow-maint/shadow/releases/download/4.21.1/shadow-4.21.1.tar.xz"
+sha256 = "152995040083fff50aab77be76e674efe1dab32958e03deb37f8cbd06efb0e5a"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xJf shadow-4.21.1.tar.xz
+cd shadow-4.21.1
+export PATH="/pkg/deps/pkgconf/usr/bin:$PATH"
+./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc \
+    --disable-static --disable-nls --disable-lastlog --disable-logind \
+    --disable-subordinate-ids --enable-shadowgrp \
+    --with-libpam=yes --with-audit=no --with-selinux=no --with-btrfs=no \
+    --with-acl=no --with-tcb=no --with-nscd=no --without-libbsd \
+    CPPFLAGS="-I/pkg/deps/linux-pam/usr/include -I/pkg/deps/libxcrypt/usr/include" \
+    LDFLAGS="-L/pkg/deps/linux-pam/usr/lib -L/pkg/deps/libxcrypt/usr/lib"
+make
+'''
+install = '''
+make -C shadow-4.21.1 DESTDIR="$PKGDIR" install
+# base-files owns account databases/shells; linux-pam owns the shared PAM
+# stacks and the login/passwd/su service definitions.
+for f in passwd group shadow gshadow shells; do
+    rm -f "$PKGDIR/etc/$f"
+done
+for f in system-auth login passwd su other; do
+    rm -f "$PKGDIR/etc/pam.d/$f"
+done
+rm -rf "$PKGDIR/usr/lib/systemd"
+'''

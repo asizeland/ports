@@ -144,6 +144,9 @@ error.
 | media-libs/mesa | OpenGL implementation | meson | compact softpipe fallback; no LLVM, Vulkan, or Wayland in this set |
 | x11-drivers/xf86-input-libinput | Xorg input driver | autotools | mouse, keyboard, and touchpad input through libinput |
 | x11-apps/xinit, xauth, xterm | session tools and terminal | autotools | working `startx` launch path and Xauthority setup |
+| sys-auth/shadow | login/user tools | autotools | `login`, `su`, `passwd`, user/group tools; uses linux-pam stacks |
+| sys-auth/consolekit | session tracker | autotools (pre-configured) | ConsoleKit2 daemon + `ck-launch-session`; matches polkit ConsoleKit backend |
+| x11-apps/xdm | X display manager | autotools | PAM service `xdm`, built-in greeter, ConsoleKit-wrapped `Xsession` |
 | x11-libs/gtk3 | GUI toolkit | meson | GTK 3 X11 backend, accessibility, MIME data, and base icon theme |
 | dev-python/mako, markupsafe, packaging, pyyaml | build-time Python modules | install-only | Mesa's template, version, and YAML build requirements |
 | dev-python/setuptools | Python packaging tooling | install-only wheel | pure-Python wheel into site-packages; meson Python module check |
