@@ -98,6 +98,11 @@ error.
 | dev-util/unifdef | C preprocessor conditional tool | plain Makefile | `unifdef` binary required by WebKit's CMake configure |
 | dev-lang/ruby | Ruby interpreter | autotools | Ruby 3.3 for WebKit's IDL/binding build scripts |
 | net-libs/webkitgtk | Web browser engine (GTK 3, API 4.0) | cmake | `libwebkit2gtk-4.0` and `WebKit2-4.0` typelib via `USE_SOUP2` |
+| x11-apps/xrandr, sys-apps/pciutils, media-libs/mesa-utils | display/GPU CLI helpers | autotools/Makefile/meson | `xrandr`, `lspci`/`libpci`, `glxinfo` used by Lutris |
+| app-arch/7zip, cabextract, unzip, innoextract | archive/installer extractors | Makefile/autotools/cmake | `7z`, `cabextract`, `unzip`, `innoextract` CLI tools for Lutris/winetricks |
+| dev-libs/boost | Boost C++ subset | b2 | shared filesystem/system/program_options/iostreams/date_time libs for innoextract |
+| games-misc/winetricks | Wine prefix helper | shell script | `winetricks` script with extract/HTTP runtime deps |
+| dev-python/evdev | Linux input Python bindings | setuptools | `evdev`/`UInput` C extensions for Lutris joypad support |
 | sys-apps/dbus | message bus | meson | system bus; NM talks to wpa_supplicant over it |
 | sys-apps/kmod | kernel module tools | meson | modprobe/insmod in /usr/sbin; PKCS#7 via openssl |
 | sys-fs/eudev | device manager | autotools | libudev + udevadm |

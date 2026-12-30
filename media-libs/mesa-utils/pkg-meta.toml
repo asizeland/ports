@@ -1,0 +1,32 @@
+name = "mesa-utils"
+version = "9.0.0"
+category = "media-libs"
+
+# glxinfo from mesa-demos (glut/EGL/GLES/Wayland demos not built).
+[dependencies]
+link = ["glibc", "libX11", "libglvnd", "glu"]
+runtime = ["glibc", "libX11", "libglvnd", "glu"]
+build = ["meson", "ninja", "python3", "pkgconf", "libglvnd", "libX11", "xorgproto", "glu"]
+
+[[source]]
+url = "https://archive.mesa3d.org/demos/mesa-demos-9.0.0.tar.xz"
+sha256 = "3046a3d26a7b051af7ebdd257a5f23bfeb160cad6ed952329cdff1e9f1ed496b"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf mesa-demos-9.0.0.tar.xz
+export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+meson setup mesa-demos-9.0.0 md-build \
+    --prefix=/usr --libdir=/usr/lib --buildtype=release \
+    -Dglut=disabled -Degl=disabled -Dgles1=disabled -Dgles2=disabled \
+    -Dlibdrm=disabled -Dwayland=disabled -Dvulkan=disabled \
+    -Dx11=enabled -Dosmesa=disabled
+ninja -C md-build src/xdemos/glxinfo
+'''
+install = '''
+mkdir -p "$PKGDIR/usr/bin"
+install -m 755 md-build/src/xdemos/glxinfo "$PKGDIR/usr/bin/glxinfo"
+'''

@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://github.com/Winetricks/winetricks/tags"
+regex = 'tags/([0-9]{8})\.tar\.gz'
+url_template = "https://github.com/Winetricks/winetricks/archive/refs/tags/{version}.tar.gz"

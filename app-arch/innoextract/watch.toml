@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://constexpr.org/innoextract/files/"
+regex = 'innoextract-([0-9]+\.[0-9]+)\.tar\.gz'
+url_template = "https://constexpr.org/innoextract/files/innoextract-{version}.tar.gz"

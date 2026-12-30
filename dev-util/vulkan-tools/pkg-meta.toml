@@ -1,0 +1,42 @@
+name = "vulkan-tools"
+version = "1.4.370"
+category = "dev-util"
+
+# vulkaninfo built against our vulkan-headers/vulkan-loader versions.
+[dependencies]
+link = ["glibc", "gcc", "vulkan-loader"]
+runtime = ["glibc", "gcc", "vulkan-loader"]
+build = ["cmake", "make", "pkgconf", "python3", "vulkan-headers", "vulkan-loader"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/Vulkan-Tools/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+filename = "vulkan-tools-1.4.370.0.tar.gz"
+sha256 = "1fd217d1a7adc4dd224840bd4c606bd8d8423771ce98f7d6288baba2419fccc7"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf vulkan-tools-1.4.370.0.tar.gz
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+PREFIXES=""
+for d in /pkg/deps/*/usr; do
+    if [ -z "$PREFIXES" ]; then PREFIXES="$d"; else PREFIXES="$PREFIXES;$d"; fi
+done
+cmake -S Vulkan-Tools-vulkan-sdk-1.4.370.0 -B vt-build \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_PREFIX_PATH="$PREFIXES" \
+    -DVulkanHeaders_DIR=/pkg/deps/vulkan-headers/usr/share/cmake/VulkanHeaders \
+    -DVulkanLoader_DIR=/pkg/deps/vulkan-loader/usr/lib/cmake/VulkanLoader \
+    -DBUILD_CUBE=OFF -DBUILD_VULKANINFO=ON -DBUILD_ICD=OFF \
+    -DBUILD_TESTS=OFF -DBUILD_WERROR=OFF -DTOOLS_CODEGEN=OFF \
+    -DBUILD_WSI_XCB_SUPPORT=OFF -DBUILD_WSI_XLIB_SUPPORT=OFF \
+    -DBUILD_WSI_XLIB_XRANDR_SUPPORT=OFF -DBUILD_WSI_WAYLAND_SUPPORT=OFF
+cmake --build vt-build --target vulkaninfo --parallel 8
+'''
+install = '''
+B=$(find vt-build -type f -name vulkaninfo -perm -u+x | head -1)
+mkdir -p "$PKGDIR/usr/bin"
+install -m 755 "$B" "$PKGDIR/usr/bin/vulkaninfo"
+'''

@@ -1,0 +1,30 @@
+name = "7zip"
+version = "26.07"
+category = "app-arch"
+
+[dependencies]
+link = ["glibc", "gcc"]
+runtime = ["glibc", "gcc"]
+build = ["make", "gcc"]
+
+[[source]]
+url = "https://github.com/ip7z/7zip/releases/download/26.07/7z2607-src.tar.xz"
+sha256 = "f1ed25ecc098873afa6de38ebc19c796920f43b28521cd93019a4141da9bebe7"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf 7z2607-src.tar.xz
+sed -i 's/CFLAGS_WARN_WALL = -Werror /CFLAGS_WARN_WALL = /' CPP/7zip/7zip_gcc.mak
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C CPP/7zip/Bundles/Alone2 -f makefile.gcc -j8
+'''
+install = '''
+B=$(find CPP/7zip -name 7zz -type f -perm -u+x | head -1)
+mkdir -p "$PKGDIR/usr/bin"
+install -m 755 "$B" "$PKGDIR/usr/bin/7zz"
+ln -sf 7zz "$PKGDIR/usr/bin/7z"
+ln -sf 7zz "$PKGDIR/usr/bin/7za"
+'''

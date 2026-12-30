@@ -6,7 +6,7 @@ category = "sys-apps"
 [dependencies]
 link = ["ncurses"]
 runtime = ["glibc", "ncurses"]
-build = ["pkgconf"]
+build = ["pkgconf", "bash"]
 
 [[source]]
 url = "https://downloads.sourceforge.net/project/procps-ng/Production/procps-ng-4.0.8.tar.xz"
@@ -31,8 +31,9 @@ export NCURSES_LIBS="-L/pkg/deps/ncurses/usr/lib -lncursesw"
     --without-systemd --with-ncurses \
     CPPFLAGS="-include stdbool.h" \
     LDFLAGS="-Wl,-rpath,/usr/lib"
-make
+make SHELL=/pkg/deps/bash/usr/bin/bash
 '''
 install = '''
-make -C procps-ng-4.0.8 DESTDIR="$PKGDIR" install
+# capnames.h recipe uses echo -e, which dash expands incorrectly.
+make -C procps-ng-4.0.8 SHELL=/pkg/deps/bash/usr/bin/bash DESTDIR="$PKGDIR" install
 '''

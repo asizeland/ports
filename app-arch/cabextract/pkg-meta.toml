@@ -1,0 +1,29 @@
+name = "cabextract"
+version = "1.11"
+category = "app-arch"
+
+[dependencies]
+link = ["glibc", "zlib"]
+runtime = ["glibc", "zlib"]
+build = ["make", "pkgconf", "zlib"]
+
+[[source]]
+url = "https://www.cabextract.org.uk/cabextract-1.11.tar.gz"
+sha256 = "b5546db1155e4c718ff3d4b278573604f30dd64c3c5bfd4657cd089b823a3ac6"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf cabextract-1.11.tar.gz
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cd cabextract-1.11
+./configure --prefix=/usr --libdir=/usr/lib --disable-static \
+    CPPFLAGS="-I/pkg/deps/zlib/usr/include" LDFLAGS="-L/pkg/deps/zlib/usr/lib"
+make -j8
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C cabextract-1.11 DESTDIR="$PKGDIR" install
+'''

@@ -1,0 +1,21 @@
+name = "winetricks"
+version = "20250102"
+category = "games-misc"
+
+[dependencies]
+runtime = ["cabextract", "unzip", "7zip", "curl", "xz", "glibc", "coreutils", "sed", "grep"]
+
+[[source]]
+url = "https://github.com/Winetricks/winetricks/archive/refs/tags/20250102.tar.gz"
+filename = "winetricks-20250102.tar.gz"
+sha256 = "24d339806e3309274ee70743d76ff7b965fef5a534c001916d387c924eebe42e"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+tar xzf winetricks-20250102.tar.gz
+mkdir -p "$PKGDIR/usr/bin"
+install -m 755 winetricks-20250102/src/winetricks "$PKGDIR/usr/bin/winetricks"
+'''

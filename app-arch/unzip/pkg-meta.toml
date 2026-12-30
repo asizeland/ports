@@ -1,0 +1,29 @@
+name = "unzip"
+version = "6.0"
+category = "app-arch"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make"]
+
+[[source]]
+url = "https://downloads.sourceforge.net/infozip/unzip60.tar.gz"
+sha256 = "036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf unzip60.tar.gz
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+rm -f unzip60/*.o unzip60/unzip
+make -C unzip60 -f unix/Makefile CC=gcc LD=gcc \
+    CF="-I. -Ibzip2 -DUNIX -O2 -std=gnu17 -fcommon -DLARGE_FILE_SUPPORT -DUNICODE_SUPPORT -DUNICODE_WCHAR -DUTF8_MAYBE_NATIVE -DNO_FCHMOD -DNO_FCHOWN -DNO_LCHOWN -DNO_NL_LANGINFO -DNO_LCHMOD -DZMEM -DNO_ERRNO -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -D_MBCS -DNO_VALLOC" \
+    LF="-o unzip" LF2="" IZ_BZIP2="." L_BZ2="" LIBBZ2="" unzip
+'''
+install = '''
+mkdir -p "$PKGDIR/usr/bin"
+install -m 755 unzip60/unzip "$PKGDIR/usr/bin/unzip"
+'''
