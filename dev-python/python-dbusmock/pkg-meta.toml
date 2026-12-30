@@ -1,0 +1,22 @@
+name = "python-dbusmock"
+version = "0.39.0"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "dbus-python", "dbus"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/d2/a8/48d69c17906209a3d9b6696e3ad7c9197786c95592a93022a1bfe22ece51/python_dbusmock-0.39.0-py3-none-any.whl"
+filename = "python_dbusmock-0.39.0-py3-none-any.whl"
+sha256 = "ec460ad018bb45664f9f5fdc79f6ac486b2ffb6b85893783f95ada95d576e3df"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e python_dbusmock-0.39.0-py3-none-any.whl "$DEST"
+'''

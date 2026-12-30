@@ -1,0 +1,52 @@
+name = "lib32-cross-dev"
+version = "13.2.0"
+category = "dev-libs"
+
+# Header and static-link-only i386 cross sysroot (glibc headers/libs from
+# Ubuntu cross-dev .debs plus libgcc and static libstdc++ for -m32 linking).
+# No host executables run from this package; consumed by lib32-* builds at
+# /pkg/deps/lib32-cross-dev/usr/lib/lib32-sysroot.
+[dependencies]
+build = ["binutils", "zstd", "make"]
+
+[[source]]
+url = "https://archive.ubuntu.com/ubuntu/pool/universe/g/gcc-13-cross/libgcc-13-dev-i386-cross_13.2.0-23ubuntu4cross1_all.deb"
+filename = "libgcc32-dev.deb"
+sha256 = "2d54cbe1cb245befb0951412132fead684e8e3ed239451c4e1f1ab0fe05d5b7c"
+
+[[source]]
+url = "https://archive.ubuntu.com/ubuntu/pool/universe/c/cross-toolchain-base/libc6-dev-i386-cross_2.39-0ubuntu8cross1_all.deb"
+filename = "libc6-dev-i386.deb"
+sha256 = "f3b89a50876478d478ad8ea971d7480c5376d9f4bda9ae50f7b4e22bb5713d5c"
+
+[[source]]
+url = "https://archive.ubuntu.com/ubuntu/pool/universe/c/cross-toolchain-base/libc6-i386-cross_2.39-0ubuntu8cross1_all.deb"
+filename = "libc6-i386.deb"
+sha256 = "15b0e86599a89f34627513d7e382ab407d148db3b9dc0e331616c380ec965984"
+
+[[source]]
+url = "https://archive.ubuntu.com/ubuntu/pool/universe/c/cross-toolchain-base/linux-libc-dev-i386-cross_6.8.0-25.25cross1_all.deb"
+filename = "linux-libc-dev-i386.deb"
+sha256 = "76bae7eb16e6dff1cc432e6debf7b5542c809f0b63b372b169b673f03320868b"
+
+[[source]]
+url = "https://archive.ubuntu.com/ubuntu/pool/universe/g/gcc-13-cross/libstdc++-13-dev-i386-cross_13.2.0-23ubuntu4cross1_all.deb"
+filename = "libstdcxx32-dev.deb"
+sha256 = "59433df26b52833d62530d5dba4d4da049d196fd04f44cdca39967b0cb303cdb"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+export PATH="/pkg/deps/binutils/usr/bin:/pkg/deps/zstd/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+SYSROOT="$PWD/lib32-sysroot"
+mkdir -p "$SYSROOT"
+for d in libgcc32-dev.deb libc6-dev-i386.deb libc6-i386.deb linux-libc-dev-i386.deb libstdcxx32-dev.deb; do
+    /pkg/deps/binutils/usr/bin/ar p "$d" data.tar.zst | tar --zstd -xf - -C "$SYSROOT"
+done
+'''
+install = '''
+mkdir -p "$PKGDIR/usr/lib/lib32-sysroot"
+cp -a lib32-sysroot/. "$PKGDIR/usr/lib/lib32-sysroot/"
+'''

@@ -1,0 +1,32 @@
+name = "json-glib"
+version = "1.10.8"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "glib"]
+runtime = ["glibc", "glib"]
+build = ["meson", "ninja", "python3", "pkgconf", "glib", "gettext"]
+
+[[source]]
+url = "https://download.gnome.org/sources/json-glib/1.10/json-glib-1.10.8.tar.xz"
+sha256 = "55c5c141a564245b8f8fbe7698663c87a45a7333c2a2c56f06f811ab73b212dd"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf json-glib-1.10.8.tar.xz
+export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+meson setup json-glib-1.10.8 jg-build \
+    --prefix=/usr --libdir=/usr/lib --buildtype=release \
+    -Ddefault_library=shared -Dintrospection=disabled \
+    -Ddocumentation=disabled -Dman=false -Dtests=true \
+    -Dconformance=true -Dinstalled_tests=false -Dnls=disabled
+ninja -C jg-build
+meson test -C jg-build --print-errorlogs
+'''
+install = '''
+export PATH="/pkg/deps/ninja/usr/bin:$PATH"
+DESTDIR="$PKGDIR" ninja -C jg-build install
+'''
