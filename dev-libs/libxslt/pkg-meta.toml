@@ -1,0 +1,31 @@
+name = "libxslt"
+version = "1.1.42"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "libxml2"]
+runtime = ["glibc", "libxml2"]
+build = ["make", "pkgconf", "libxml2"]
+
+[[source]]
+url = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.42.tar.xz"
+sha256 = "85ca62cac0d41fc77d3f6033da9df6fd73d20ea2fc18b0a3609ffb4110e1baeb"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf libxslt-1.1.42.tar.xz
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/libxml2/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cd libxslt-1.1.42
+./configure --prefix=/usr --libdir=/usr/lib --disable-static \
+    --without-python --without-crypto --without-plugins --without-debug \
+    CPPFLAGS="-I/pkg/deps/libxml2/usr/include/libxml2 -I/pkg/deps/libxml2/usr/include" \
+    LDFLAGS="-L/pkg/deps/libxml2/usr/lib"
+make -j10
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C libxslt-1.1.42 DESTDIR="$PKGDIR" install
+'''

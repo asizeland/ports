@@ -1,0 +1,31 @@
+name = "icu"
+version = "77.1"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "gcc"]
+runtime = ["glibc", "gcc"]
+build = ["make"]
+
+[[source]]
+url = "https://github.com/unicode-org/icu/releases/download/release-77-1/icu4c-77_1-src.tgz"
+filename = "icu4c-77_1-src.tgz"
+sha256 = "588e431f77327c39031ffbb8843c0e3bc122c211374485fa87dc5f3faff24061"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf icu4c-77_1-src.tgz
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+cd icu/source
+./runConfigureICU Linux --prefix=/usr --libdir=/usr/lib \
+    --disable-static --disable-samples --disable-tests \
+    CFLAGS="-O2" CXXFLAGS="-O2"
+make -j10
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C icu/source DESTDIR="$PKGDIR" install
+'''

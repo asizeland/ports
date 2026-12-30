@@ -1,0 +1,34 @@
+name = "libwebp"
+version = "1.5.0"
+category = "media-libs"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["cmake", "make", "pkgconf"]
+
+[[source]]
+url = "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.5.0.tar.gz"
+sha256 = "7d6fab70cf844bf6769077bd5d7a74893f8ffd4dfb42861745750c63c2a5c92c"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf libwebp-1.5.0.tar.gz
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/python3/usr/bin:$PATH"
+cmake -S libwebp-1.5.0 -B webp-build \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON \
+    -DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BUILD_CWEBP=OFF \
+    -DWEBP_BUILD_DWEBP=OFF -DWEBP_BUILD_GIF2WEBP=OFF \
+    -DWEBP_BUILD_IMG2WEBP=OFF -DWEBP_BUILD_VWEBP=OFF \
+    -DWEBP_BUILD_WEBPINFO=OFF -DWEBP_BUILD_WEBPMUX=OFF \
+    -DWEBP_BUILD_LIBWEBPMUX=ON -DWEBP_BUILD_EXTRAS=OFF
+cmake --build webp-build --parallel 10
+'''
+install = '''
+export PATH="/pkg/deps/cmake/usr/bin:$PATH"
+DESTDIR="$PKGDIR" cmake --install webp-build
+'''

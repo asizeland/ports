@@ -1,0 +1,31 @@
+name = "libgcrypt"
+version = "1.11.0"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "libgpg-error"]
+runtime = ["glibc", "libgpg-error"]
+build = ["make", "pkgconf", "libgpg-error"]
+
+[[source]]
+url = "https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.11.0.tar.bz2"
+sha256 = "09120c9867ce7f2081d6aaa1775386b98c2f2f246135761aae47d81f58685b9c"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xjf libgcrypt-1.11.0.tar.bz2
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/libgpg-error/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cd libgcrypt-1.11.0
+./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-doc \
+    --with-gpg-error-prefix=/pkg/deps/libgpg-error/usr \
+    CPPFLAGS="-I/pkg/deps/libgpg-error/usr/include" \
+    LDFLAGS="-L/pkg/deps/libgpg-error/usr/lib"
+make -j10
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C libgcrypt-1.11.0 DESTDIR="$PKGDIR" install
+'''
