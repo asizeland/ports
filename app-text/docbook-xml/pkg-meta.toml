@@ -1,0 +1,18 @@
+name = "docbook-xml"
+version = "4.5"
+category = "app-text"
+
+[dependencies]
+build = ["python3"]
+
+[[source]]
+url = "https://www.oasis-open.org/docbook/xml/4.5/docbook-xml-4.5.zip"
+sha256 = "4e4e037a2b83c98c6c94818390d4bdd3f6e10f6ec62dd79188594e26190dc7b4"
+filename = "docbook-xml-4.5.zip"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "python3 -c \"import zipfile; zipfile.ZipFile('docbook-xml-4.5.zip').extractall('dbxml-stage')\"\n"
+install = "mkdir -p \"$PKGDIR/usr/share/xml/docbook/schema/dtd/4.5\"\ncp -a dbxml-stage/. \"$PKGDIR/usr/share/xml/docbook/schema/dtd/4.5/\"\nls \"$PKGDIR/usr/share/xml/docbook/schema/dtd/4.5/docbookx.dtd\" \"$PKGDIR/usr/share/xml/docbook/schema/dtd/4.5/catalog.xml\"\n"

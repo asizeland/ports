@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://github.com/itstool/itstool/tags"
+regex = '/itstool/archive/refs/tags/([0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz'
+url_template = "https://github.com/itstool/itstool/archive/refs/tags/{version}.tar.gz"

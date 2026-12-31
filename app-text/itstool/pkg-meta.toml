@@ -1,0 +1,19 @@
+name = "itstool"
+version = "2.0.7"
+category = "app-text"
+
+[dependencies]
+runtime = ["python3", "python-libxml2", "gettext"]
+build = ["coreutils", "diffutils", "docbook-xml", "gettext", "libxml2", "python-libxml2", "python3"]
+
+[[source]]
+url = "https://github.com/itstool/itstool/archive/refs/tags/2.0.7.tar.gz"
+sha256 = "fba78a37dc3535e4686c7f57407b97d03c676e3a57beac5fb2315162b0cc3176"
+filename = "itstool-2.0.7.tar.gz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\ntar xzf itstool-2.0.7.tar.gz\nITDIR=\"$SCRATCH/itstool-2.0.7\"\nexport LD_LIBRARY_PATH=\"$(for d in /pkg/deps/*/usr/lib; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)${LD_LIBRARY_PATH:-}\"\nexport XML_CATALOG_FILES=/pkg/deps/docbook-xml/usr/share/xml/docbook/schema/dtd/4.5/catalog.xml\nexport PYTHONWARNINGS=ignore::SyntaxWarning\nexport PATH=\"/pkg/deps/python3/usr/bin:/pkg/deps/gettext/usr/bin:/pkg/deps/diffutils/usr/bin:$PATH\"\nPYP=\"\"\nfor d in /pkg/deps/*/usr/lib/python3*/site-packages; do\n    if [ -d \"$d\" ]; then PYP=\"${PYP:+$PYP:}$d\"; fi\ndone\nexport PYTHONPATH=\"$PYP\"\nexport XDG_DATA_DIRS=\"$SCRATCH/it-data:/usr/share\"\nmkdir -p \"$SCRATCH/it-data/itstool/its\"\ncp \"$ITDIR\"/its/*.its \"$SCRATCH/it-data/itstool/its/\"\n\npython3 - \"$ITDIR\" <<'PYEOF'\nfrom pathlib import Path\nimport sys\nitdir = Path(sys.argv[1])\ns = (itdir / \"itstool.in\").read_text()\ns = s.replace(\"#!@PYTHON@ -s\", \"#!/usr/bin/python3\")\ns = s.replace(\"@VERSION@\", \"2.0.7\").replace(\"@DATADIR@\", \"/usr/share\").replace(\"@prefix@\", \"/usr\")\n(itdir / \"itstool_test\").write_text(s)\n(itdir / \"itstool_test\").chmod(0o755)\n(itdir / \"itstool\").write_text(s)\n(itdir / \"itstool\").chmod(0o755)\nPYEOF\n\ncd \"$ITDIR\"\nif /pkg/deps/python3/usr/bin/python3 tests/run_tests.py > \"$SCRATCH/itstool-tests.log\" 2>&1; then\n    echo \"ITSTOOL upstream tests PASSED\"\n    tail -20 \"$SCRATCH/itstool-tests.log\"\nelse\n    rc=$?\n    tail -100 \"$SCRATCH/itstool-tests.log\"\n    exit $rc\nfi\n"
+install = "SCRATCH=\"$PWD\"\nITDIR=\"$SCRATCH/itstool-2.0.7\"\nmkdir -p \"$PKGDIR/usr/bin\" \"$PKGDIR/usr/share/itstool/its\"\ncp \"$ITDIR/itstool\" \"$PKGDIR/usr/bin/itstool\"\nchmod 755 \"$PKGDIR/usr/bin/itstool\"\ncp \"$ITDIR\"/its/*.its \"$PKGDIR/usr/share/itstool/its/\"\n"
