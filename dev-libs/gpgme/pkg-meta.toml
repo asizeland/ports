@@ -1,0 +1,20 @@
+name = "gpgme"
+version = "1.24.4"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "libgpg-error", "libassuan", "gcc"]
+runtime = ["glibc", "libgpg-error", "libassuan", "gcc"]
+build = ["libassuan", "libgpg-error", "make", "pkgconf", "gcc"]
+
+[[source]]
+url = "https://gnupg.org/ftp/gcrypt/gpgme/gpgme-1.24.4.tar.bz2"
+filename = "gpgme-1.24.4.tar.bz2"
+sha256 = "01cdf1b94a80a1a3d37aba1721281b01ceb8fbe9c75d98e7bb8187a1cbf0b24c"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\ntar xjf gpgme-1.24.4.tar.bz2\ncd gpgme-1.24.4\n./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static \\\n    --enable-languages=cpp \\\n    --disable-gpg-test --disable-gpgsm-test --disable-g13-test --disable-gpgconf-test \\\n    --with-libgpg-error-prefix=/pkg/deps/libgpg-error/usr \\\n    --with-libassuan-prefix=/pkg/deps/libassuan/usr \\\n    CPPFLAGS=\"$CPPFLAGS -I/pkg/deps/libgpg-error/usr/include -I/pkg/deps/libassuan/usr/include\" \\\n    LDFLAGS=\"-L/pkg/deps/libgpg-error/usr/lib -L/pkg/deps/libassuan/usr/lib\"\nmake -j8 MAKEINFO=true\nif make -j4 check MAKEINFO=true > \"$SCRATCH/gpgme-check.log\" 2>&1; then\n    echo \"GPGME make check (non-gpg tests) PASSED\"\n    tail -25 \"$SCRATCH/gpgme-check.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/gpgme-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C gpgme-1.24.4 DESTDIR=\"$PKGDIR\" MAKEINFO=true install\nrm -f \"$PKGDIR\"/usr/lib/*.la\n"

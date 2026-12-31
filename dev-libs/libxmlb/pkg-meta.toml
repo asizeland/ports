@@ -1,0 +1,20 @@
+name = "libxmlb"
+version = "0.3.30"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "glib"]
+runtime = ["glibc", "glib"]
+build = ["meson", "ninja", "python3", "pkgconf", "glib"]
+
+[[source]]
+url = "https://github.com/hughsie/libxmlb/releases/download/0.3.30/libxmlb-0.3.30.tar.xz"
+filename = "libxmlb-0.3.30.tar.xz"
+sha256 = "2cb894b873aac5fc9e9b6228d4e795f7236d16e429ed2de8f95179a131be3a68"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "for d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nSCRATCH=\"$PWD\"\ntar xf libxmlb-0.3.30.tar.xz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:$PATH\"\nmeson setup --wrap-mode=nofallback libxmlb-0.3.30 lb-build \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Dgtkdoc=false -Dintrospection=false -Dtests=true -Dstemmer=false -Dcli=false \\\n    -Dlzma=disabled -Dzstd=disabled\nninja -C lb-build\nif meson test -C lb-build --print-errorlogs > \"$SCRATCH/lb-test.log\" 2>&1; then\n    echo \"LIBXMLB meson test PASSED\"\n    tail -15 \"$SCRATCH/lb-test.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/lb-test.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C lb-build install\n"

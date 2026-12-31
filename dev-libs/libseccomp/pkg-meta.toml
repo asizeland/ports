@@ -1,0 +1,20 @@
+name = "libseccomp"
+version = "2.6.2"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make", "pkgconf", "coreutils"]
+
+[[source]]
+url = "https://github.com/seccomp/libseccomp/releases/download/v2.6.2/libseccomp-2.6.2.tar.gz"
+filename = "libseccomp-2.6.2.tar.gz"
+sha256 = "6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nSCRATCH=\"$PWD\"\ntar xzf libseccomp-2.6.2.tar.gz\ncd libseccomp-2.6.2\n./configure --prefix=/usr --libdir=/usr/lib --disable-static --enable-shared\nmake -j8\nif make -j4 check > \"$SCRATCH/seccomp-check.log\" 2>&1; then\n    echo \"LIBSECCOMP make check PASSED\"\n    tail -25 \"$SCRATCH/seccomp-check.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/seccomp-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C libseccomp-2.6.2 DESTDIR=\"$PKGDIR\" install\nrm -f \"$PKGDIR\"/usr/lib/*.la\n"
