@@ -1,0 +1,20 @@
+name = "which"
+version = "2.25"
+category = "sys-apps"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make", "coreutils", "diffutils"]
+
+[[source]]
+url = "https://ftp.gnu.org/gnu/which/which-2.25.tar.gz"
+sha256 = "1cb83e4f702e60b8211ab5ec4c2afbab1b1dec80209456a7d2faf7584ed225ea"
+filename = "which-2.25.tar.gz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "export PATH=\"/pkg/deps/make/usr/bin:/pkg/deps/coreutils/usr/bin:/pkg/deps/diffutils/usr/bin:$PATH\"\nfor d in /pkg/deps/*/usr/bin; do\n    [ -d \"$d\" ] && PATH=\"$PATH:$d\"\ndone\nexport PATH\ntar xzf which-2.25.tar.gz\ncd which-2.25\n./configure --prefix=/usr\nmake -j8\nif make check > \"$PWD/which-check.log\" 2>&1; then\n    echo \"WHICH make check PASSED\"\n    tail -15 \"$PWD/which-check.log\"\nelse\n    rc=$?\n    tail -80 \"$PWD/which-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C which-2.25 DESTDIR=\"$PKGDIR\" install\n"
