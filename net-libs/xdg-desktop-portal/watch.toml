@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://github.com/flatpak/xdg-desktop-portal/releases"
+regex = 'xdg-desktop-portal-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.xz'
+url_template = "https://github.com/flatpak/xdg-desktop-portal/releases/download/{version}/xdg-desktop-portal-{version}.tar.xz"

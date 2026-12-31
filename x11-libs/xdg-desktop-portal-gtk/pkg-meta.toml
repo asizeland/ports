@@ -1,0 +1,19 @@
+name = "xdg-desktop-portal-gtk"
+version = "1.15.3"
+category = "x11-libs"
+
+[dependencies]
+link = ["glibc", "glib", "gtk3", "gdk-pixbuf", "fontconfig", "xdg-desktop-portal", "pango", "cairo", "harfbuzz"]
+runtime = ["glibc", "glib", "gtk3", "gdk-pixbuf", "fontconfig", "gsettings-desktop-schemas", "xdg-desktop-portal", "pango", "cairo", "harfbuzz"]
+build = ["meson", "ninja", "python3", "pkgconf", "glib", "gtk3", "gdk-pixbuf", "fontconfig", "xdg-desktop-portal", "xorgproto", "pango", "cairo", "harfbuzz", "freetype", "at-spi2-core", "gobject-introspection"]
+
+[[source]]
+url = "https://github.com/flatpak/xdg-desktop-portal-gtk/releases/download/1.15.3/xdg-desktop-portal-gtk-1.15.3.tar.xz"
+sha256 = "47a3743d2419a8601e691db37e85bb5fac5ae4b26842177065cd5f22ada23b37"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "tar xf xdg-desktop-portal-gtk-1.15.3.tar.xz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nmeson setup --wrap-mode=nofallback xdg-desktop-portal-gtk-1.15.3 xdpgtk-build \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Dwallpaper=disabled -Dsettings=enabled\nninja -C xdpgtk-build\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C xdpgtk-build install\nmkdir -p \"$PKGDIR/usr/share/xdg-desktop-portal\"\nprintf '[preferred]\\ndefault=gtk\\n' > \"$PKGDIR/usr/share/xdg-desktop-portal/portals.conf\"\n"
