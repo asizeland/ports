@@ -1,0 +1,32 @@
+name = "evdev"
+version = "2.0.0"
+category = "dev-python"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["python3", "setuptools", "linux-headers"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/2e/07/eb30593524303d1367f0dc00c1c66582c994dba412a47751e34bad9fa29b/evdev-2.0.0.tar.gz"
+sha256 = "442fb3f4c8dfc9e61e901133c356220c02d663eca8f34722e0cecdd637eba504"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf evdev-2.0.0.tar.gz
+mkdir -p "$PWD/.pyboot"
+printf '%s\n' "import os; os.environ.get('SETUPTOOLS_USE_DISTUTILS', 'local') == 'local' and __import__('_distutils_hack').add_shim()" > "$PWD/.pyboot/sitecustomize.py"
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+export CPPFLAGS="-I/pkg/deps/linux-headers/usr/include"
+cd evdev-2.0.0
+sed -i 's#^license = "BSD-3-Clause"$#license = {text = "BSD-3-Clause"}#' pyproject.toml
+python3 setup.py build
+'''
+install = '''
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+cd evdev-2.0.0
+python3 setup.py install --root="$PKGDIR" --prefix=/usr --skip-build
+'''

@@ -1,0 +1,41 @@
+name = "innoextract"
+version = "1.9"
+category = "app-arch"
+
+[dependencies]
+link = ["glibc", "gcc", "boost", "zlib", "bzip2", "xz"]
+runtime = ["glibc", "gcc", "boost", "zlib", "bzip2", "xz"]
+build = ["cmake", "make", "pkgconf", "boost", "zlib", "bzip2", "xz"]
+
+[[source]]
+url = "https://constexpr.org/innoextract/files/innoextract-1.9.tar.gz"
+sha256 = "6344a69fc1ed847d4ed3e272e0da5998948c6b828cb7af39c6321aba6cf88126"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf innoextract-1.9.tar.gz
+grep -qF 'boost/filesystem/directory.hpp' innoextract-1.9/src/stream/slice.cpp || sed -i 's|<boost/filesystem/operations.hpp>|<boost/filesystem/operations.hpp>\n#include <boost/filesystem/directory.hpp>|' innoextract-1.9/src/stream/slice.cpp
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
+PREFIXES=""
+for d in /pkg/deps/*/usr; do
+    if [ -z "$PREFIXES" ]; then PREFIXES="$d"; else PREFIXES="$PREFIXES;$d"; fi
+done
+cmake -S innoextract-1.9 -B ie-build \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DCMAKE_PREFIX_PATH="$PREFIXES" \
+    -DBoost_NO_BOOST_CMAKE=ON \
+    -DBoost_INCLUDE_DIR=/pkg/deps/boost/usr/include \
+    -DBoost_LIBRARY_DIR=/pkg/deps/boost/usr/lib \
+    -DBoost_LIBRARY_DIRS=/pkg/deps/boost/usr/lib \
+    -DUSE_STATIC_LIBS=OFF -DUSE_LTO=OFF -DWERROR=OFF
+cmake --build ie-build --parallel 8
+'''
+install = '''
+export PATH="/pkg/deps/cmake/usr/bin:$PATH"
+DESTDIR="$PKGDIR" cmake --install ie-build
+'''

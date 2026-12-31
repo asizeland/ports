@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://github.com/AyatanaIndicators/libayatana-appindicator/releases"
+regex = 'libayatana-appindicator-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz'
+url_template = "https://github.com/AyatanaIndicators/libayatana-appindicator/releases/download/{version}/libayatana-appindicator-{version}.tar.gz"

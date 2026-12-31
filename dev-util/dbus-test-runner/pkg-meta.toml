@@ -1,0 +1,54 @@
+name = "dbus-test-runner"
+version = "19.04.0"
+category = "dev-util"
+
+# Test runner wrapping processes on a private D-Bus daemon; used to run
+# upstream libdbusmenu and libayatana-appindicator test suites.
+[dependencies]
+link = ["glibc", "glib", "dbus", "dbus-glib"]
+runtime = ["glibc", "glib", "dbus", "dbus-glib"]
+build = ["make", "python3", "pkgconf", "gettext", "glib", "dbus", "dbus-glib", "python-dbusmock", "dbus-python"]
+
+[[source]]
+url = "https://archive.ubuntu.com/ubuntu/pool/universe/d/dbus-test-runner/dbus-test-runner_19.04.0.orig.tar.gz"
+filename = "dbus-test-runner-19.04.0.tar.gz"
+sha256 = "645a32fbd909baf2c01438f0cbda29dc9cd01a7aba5504c45610d88e8a57cb76"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf dbus-test-runner-19.04.0.tar.gz
+# NLS is disabled; configure's intltool macro still probes Perl XML::Parser.
+# Splice out that macro block and point tools at /bin/true.
+cd dbus-test-runner-19.04.0
+/pkg/deps/python3/usr/bin/python3 - <<'PYEOF'
+from pathlib import Path
+p = Path("configure")
+lines = p.read_text().splitlines(True)
+s = next(i for i, l in enumerate(lines) if l.startswith('case "$am__api_version" in'))
+e = next(i for i, l in enumerate(lines) if l.startswith('# Substitute ALL_LINGUAS'))
+mid = "".join(l for l in lines[s:e] if "AM_DEFAULT_VERBOSITY=" in l and not l.lstrip().startswith("#"))
+p.write_text("".join(lines[:s]) + "INTLTOOL_UPDATE=/bin/true\nINTLTOOL_MERGE=/bin/true\nINTLTOOL_EXTRACT=/bin/true\n" + mid + "".join(lines[e:]))
+PYEOF
+./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-nls CFLAGS="-O2 -Wno-error -Wno-deprecated-declarations"
+cd ..
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/dbus/usr/bin:$PATH"
+make -C dbus-test-runner-19.04.0 -j8
+mkdir -p "$PWD/dtest-bin"
+cat > "$PWD/dtest-bin/dbus-daemon" <<EOF
+#!/bin/sh
+export LD_LIBRARY_PATH="/pkg/deps/dbus/usr/lib:\$LD_LIBRARY_PATH"
+exec /pkg/deps/dbus/usr/bin/dbus-daemon "\$@"
+EOF
+chmod 755 "$PWD/dtest-bin/dbus-daemon"
+mkdir -p /etc
+printf "root:x:0:0:root:/root:/bin/sh\nnobody:x:65534:65534:dbus:/tmp:/bin/sh\n" > /etc/passwd
+printf "root:x:0:\nnobody:x:65534:\n" > /etc/group
+PYTHONPATH="/pkg/deps/python-dbusmock/usr/lib/python3.13/site-packages:/pkg/deps/dbus-python/usr/lib/python3.13/site-packages" PATH="$PWD/dtest-bin:$PATH" make -C dbus-test-runner-19.04.0 check
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C dbus-test-runner-19.04.0 DESTDIR="$PKGDIR" install
+'''

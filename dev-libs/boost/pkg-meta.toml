@@ -1,0 +1,39 @@
+name = "boost"
+version = "1.86.0"
+category = "dev-libs"
+
+# Shared Boost subset (iostreams/filesystem/date_time/system/program_options)
+# needed by innoextract; staged headers + shared libs only, no static archives.
+[dependencies]
+link = ["glibc", "gcc", "zlib", "bzip2"]
+runtime = ["glibc", "gcc", "zlib", "bzip2"]
+build = ["make", "gcc", "zlib", "bzip2"]
+
+[[source]]
+url = "https://archives.boost.io/release/1.86.0/source/boost_1_86_0.tar.bz2"
+filename = "boost_1_86_0.tar.bz2"
+sha256 = "1bed88e40401b2cb7a1f76d4bab499e352fa4d0c5f31c0dbae64e24d34d7513b"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xjf boost_1_86_0.tar.bz2
+export PATH="/pkg/deps/gcc/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cd boost_1_86_0
+./bootstrap.sh --with-toolset=gcc --with-libraries=iostreams,filesystem,date_time,system,program_options
+./b2 -j8 toolset=gcc link=shared variant=release threading=multi runtime-link=shared \
+    include="/pkg/deps/zlib/usr/include /pkg/deps/bzip2/usr/include" \
+    library-path="/pkg/deps/zlib/usr/lib /pkg/deps/bzip2/usr/lib" \
+    --stagedir="$PWD/stage" stage
+'''
+install = '''
+mkdir -p "$PKGDIR/usr/include" "$PKGDIR/usr/lib"
+cp -a boost_1_86_0/boost "$PKGDIR/usr/include/"
+cp -a boost_1_86_0/stage/lib/libboost_*.so* "$PKGDIR/usr/lib/"
+if [ -d boost_1_86_0/stage/lib/cmake ]; then
+    mkdir -p "$PKGDIR/usr/lib/cmake"
+    cp -a boost_1_86_0/stage/lib/cmake/. "$PKGDIR/usr/lib/cmake/"
+fi
+'''

@@ -1,0 +1,35 @@
+name = "gamemode"
+version = "1.8.2"
+category = "games-misc"
+
+# libgamemode and libgamemodeauto client libraries. Daemon disabled because
+# upstream's daemon requires libsystemd or elogind (absent on this distro);
+# client libraries auto-preload (libgamemodeauto) are what games load.
+[dependencies]
+link = ["glibc", "dbus"]
+runtime = ["glibc", "dbus"]
+build = ["meson", "ninja", "python3", "pkgconf", "dbus"]
+
+[[source]]
+url = "https://github.com/FeralInteractive/gamemode/archive/refs/tags/1.8.2.tar.gz"
+filename = "gamemode-1.8.2.tar.gz"
+sha256 = "2b4a20894822caf04767af6a1601130d6b718fc30b8a77895607341b1674740f"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf gamemode-1.8.2.tar.gz
+export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+meson setup gamemode-1.8.2 gm-build \
+    --prefix=/usr --libdir=/usr/lib --buildtype=release \
+    -Dwith-sd-bus-provider=no-daemon -Dwith-examples=false \
+    -Dwith-util=false -Dwith-pam-renicing=false \
+    -Dwith-systemd-user-unit=false -Dwith-systemd-group=false
+ninja -C gm-build
+'''
+install = '''
+export PATH="/pkg/deps/ninja/usr/bin:$PATH"
+DESTDIR="$PKGDIR" ninja -C gm-build install
+'''

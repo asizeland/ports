@@ -1,0 +1,54 @@
+name = "fluidsynth"
+version = "2.6.4"
+category = "media-libs"
+
+# SoundFont synthesizer with libsndfile/ALSA outputs (pulse/jack/pipewire/
+# portaudio/sdl3/readline/ladspa/systemd/signalsmith off; gcem submodule
+# supplied as a pinned header-only archive since GitHub auto archives omit
+# git submodule contents). Upstream test suite runs via make check.
+[dependencies]
+link = ["glibc", "gcc", "alsa-lib", "libsndfile"]
+runtime = ["glibc", "gcc", "alsa-lib", "libsndfile"]
+build = ["cmake", "make", "pkgconf", "python3", "alsa-lib", "libsndfile"]
+
+[[source]]
+url = "https://github.com/fluidsynth/fluidsynth/archive/refs/tags/v2.6.4.tar.gz"
+filename = "fluidsynth-2.6.4.tar.gz"
+sha256 = "ee31ce876b17ab2d0e65f8f53269e99994e9b0621bf870dfdd1d2da750a10f9f"
+
+[[source]]
+url = "https://github.com/kthohr/gcem/archive/012ae73c6d0a2cb09ffe86475f5c6fba3926e200.zip"
+filename = "gcem-012ae73.zip"
+sha256 = "28159274c54e9640354852e172d10d88eb159f4e7f2fea42edbcd20105ed3526"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf fluidsynth-2.6.4.tar.gz
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e gcem-012ae73.zip .
+cp -a gcem-012ae73c6d0a2cb09ffe86475f5c6fba3926e200/. fluidsynth-2.6.4/gcem/
+sed -i 's|#define __STDCPP_WANT_MATH_SPEC_FUNCS__$|#define __STDCPP_WANT_MATH_SPEC_FUNCS__ 1|' fluidsynth-2.6.4/src/rvoice/fluid_rvoice_dsp_sinc.hpp
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+PREFIXES=""
+for d in /pkg/deps/*/usr; do
+    if [ -z "$PREFIXES" ]; then PREFIXES="$d"; else PREFIXES="$PREFIXES;$d"; fi
+done
+cmake -S fluidsynth-2.6.4 -B fs-build \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DLIB_SUFFIX="" \
+    -DCMAKE_PREFIX_PATH="$PREFIXES" \
+    -Denable-portaudio=OFF -Denable-pulseaudio=OFF -Denable-pipewire=OFF \
+    -Denable-jack=OFF -Denable-sdl3=OFF -Denable-midishare=OFF \
+    -Denable-systemd=OFF -Denable-dbus=OFF -Denable-readline=OFF \
+    -Denable-openmp=OFF -Denable-oss=OFF -Denable-ladspa=OFF \
+    -Denable-signalsmith=OFF \
+    -Denable-libsndfile=ON -Denable-alsa=ON -Denable-aufile=ON
+cmake --build fs-build --parallel 8
+make -C fs-build check
+'''
+install = '''
+export PATH="/pkg/deps/cmake/usr/bin:$PATH"
+DESTDIR="$PKGDIR" cmake --install fs-build
+'''

@@ -1,0 +1,21 @@
+name = "python-magic"
+version = "0.4.27"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "file"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/6c/73/9f872cb81fc5c3bb48f7227872c28975f998f3e7c2b1c16e95e6432bbb90/python_magic-0.4.27-py2.py3-none-any.whl"
+filename = "python_magic-0.4.27-py2.py3-none-any.whl"
+sha256 = "c212960ad306f700aa0d01e5d7a325d20548ff97eb9920dcd29513174f0294d3"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e python_magic-0.4.27-py2.py3-none-any.whl "$DEST"
+'''

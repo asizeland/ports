@@ -1,0 +1,21 @@
+name = "pypresence"
+version = "4.6.2"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/05/61/69bf5ed7393fc314b7129d509ec1bc9622ce98d7300a780d52fa3b95bc88/pypresence-4.6.2-py3-none-any.whl"
+filename = "pypresence-4.6.2-py3-none-any.whl"
+sha256 = "6587e525a663699ca5fb8621ea147a9c264c135650c50afbccd7b5d9b4e28dc0"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e pypresence-4.6.2-py3-none-any.whl "$DEST"
+'''

@@ -1,0 +1,22 @@
+name = "sortedcontainers"
+version = "2.4.0"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl"
+filename = "sortedcontainers-2.4.0-py2.py3-none-any.whl"
+sha256 = "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e sortedcontainers-2.4.0-py2.py3-none-any.whl "$DEST"
+'''

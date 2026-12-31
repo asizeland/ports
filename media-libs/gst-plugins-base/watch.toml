@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://gstreamer.freedesktop.org/src/gst-plugins-base/"
+regex = 'gst-plugins-base-(1\.26\.[0-9]+)\.tar\.xz'
+url_template = "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-{version}.tar.xz"

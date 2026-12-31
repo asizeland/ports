@@ -4,11 +4,11 @@ category = "games-misc"
 
 # Pure-Python launcher payload installed from the upstream source tree
 # layout (same package dirs and share/ data_files as pyproject.toml/setup.py)
-# so no setuptools/pip is needed inside the offline sandbox. The GTK GUI
-# additionally needs PyGObject (`gi`), PyYAML, and GTK3 introspection
-# typelibs at runtime; python3 is declared as the package runtime.
+# so no setuptools/pip is needed inside the offline sandbox. Python deps are
+# installed from wheels/setuptools packages; helper CLIs (7z, cabextract,
+# unzip, fuser, pgrep, xrandr, lspci, glxinfo) come from runtime deps.
 [dependencies]
-runtime = ["glibc", "python3"]
+runtime = ["glibc", "python3", "glib", "gdk-pixbuf", "pango", "gtk3", "gobject-introspection", "pygobject", "pycairo", "dbus-python", "pyyaml", "lxml", "pillow", "requests", "urllib3", "certifi", "distro", "hicolor-icon-theme", "webkitgtk", "psmisc", "procps-ng", "file", "curl", "vulkan-loader", "wine", "xrandr", "pciutils", "7zip", "cabextract", "unzip", "mesa-utils", "evdev", "pefile", "pypresence", "python-magic", "setproctitle", "protobuf", "moddb", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "fluidsynth", "libayatana-appindicator", "gvfs", "winetricks", "innoextract", "vulkan-tools", "xgamma", "umu-launcher", "lib32-mesa", "lib32-libglvnd", "lib32-vulkan-loader", "lib32-gnutls", "lib32-vkd3d"]
 build = ["python3"]
 
 [[source]]

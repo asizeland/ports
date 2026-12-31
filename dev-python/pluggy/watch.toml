@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/"
+regex = 'pluggy\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\-py3\-none\-any\.whl'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-{version}-py3-none-any.whl"

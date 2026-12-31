@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/"
+regex = 'pytest\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\-py3\-none\-any\.whl'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-{version}-py3-none-any.whl"

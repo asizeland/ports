@@ -1,0 +1,25 @@
+name = "umu-launcher"
+version = "1.4.4"
+category = "games-misc"
+
+# Official self-contained Python zipapp release artifact (bundles Xlib and
+# urllib3 inside the archive). External pyzstd/cbor2/xxhash also installed.
+[dependencies]
+runtime = ["python3", "coreutils", "pyzstd", "cbor2", "xxhash", "curl"]
+build = []
+
+[[source]]
+url = "https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar"
+filename = "umu-launcher-1.4.4-zipapp.tar"
+sha256 = "eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+tar xf umu-launcher-1.4.4-zipapp.tar
+mkdir -p "$PKGDIR/usr/bin"
+install -m 755 umu/umu-run "$PKGDIR/usr/bin/umu-run"
+ln -sf umu-run "$PKGDIR/usr/bin/umu_run.py"
+'''

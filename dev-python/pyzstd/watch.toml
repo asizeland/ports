@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://files.pythonhosted.org/packages/62/14/878fee4072cecb1cc6e061c7d0d933e481389c27de939538c9cc3f18894a/"
+regex = 'pyzstd\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\.tar\.gz'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://files.pythonhosted.org/packages/62/14/878fee4072cecb1cc6e061c7d0d933e481389c27de939538c9cc3f18894a/pyzstd-{version}.tar.gz"

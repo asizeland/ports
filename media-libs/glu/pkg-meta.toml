@@ -1,0 +1,29 @@
+name = "glu"
+version = "9.0.3"
+category = "media-libs"
+
+[dependencies]
+link = ["glibc", "gcc", "libglvnd"]
+runtime = ["glibc", "gcc", "libglvnd"]
+build = ["meson", "ninja", "python3", "pkgconf", "libglvnd"]
+
+[[source]]
+url = "https://archive.mesa3d.org/glu/glu-9.0.3.tar.xz"
+sha256 = "bd43fe12f374b1192eb15fe20e45ff456b9bc26ab57f0eee919f96ca0f8a330f"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf glu-9.0.3.tar.xz
+export PATH="/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH"
+meson setup glu-9.0.3 glu-build \
+    --prefix=/usr --libdir=/usr/lib --buildtype=release \
+    -Ddefault_library=shared -Dgl_provider=gl
+ninja -C glu-build
+'''
+install = '''
+export PATH="/pkg/deps/ninja/usr/bin:$PATH"
+DESTDIR="$PKGDIR" ninja -C glu-build install
+'''

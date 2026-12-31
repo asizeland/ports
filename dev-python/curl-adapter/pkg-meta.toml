@@ -1,0 +1,21 @@
+name = "curl-adapter"
+version = "1.2.3"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "curl-cffi", "pycurl", "brotli", "requests", "urllib3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/e0/44/be6dbc5ef33286fd255307bf2bd0327ebea91541abf7bf7092314f5f4c05/curl_adapter-1.2.3-py3-none-any.whl"
+filename = "curl_adapter-1.2.3-py3-none-any.whl"
+sha256 = "78b03ed8e6ab3c013da2a4bafa7d53e1393f36c7a83c3fc23db27343ba22d8bc"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e curl_adapter-1.2.3-py3-none-any.whl "$DEST"
+'''

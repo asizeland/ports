@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://github.com/KhronosGroup/SPIRV-Headers/releases"
+regex = 'vulkan-sdk-([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz'
+url_template = "https://github.com/KhronosGroup/SPIRV-Headers/archive/refs/tags/vulkan-sdk-{version}.tar.gz"

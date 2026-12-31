@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://files.pythonhosted.org/packages/8f/18/1423b96fa7131c96a96522dd65e03417a1243ae9c04cd71ddccc91e6c699/"
+regex = 'hypothesis\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\-cp311\-abi3\-manylinux2014_x86_64\.manylinux_2_17_x86_64\.whl'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://files.pythonhosted.org/packages/8f/18/1423b96fa7131c96a96522dd65e03417a1243ae9c04cd71ddccc91e6c699/hypothesis-{version}-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"

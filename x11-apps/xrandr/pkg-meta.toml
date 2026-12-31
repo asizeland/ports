@@ -1,0 +1,30 @@
+name = "xrandr"
+version = "1.5.3"
+category = "x11-apps"
+
+[dependencies]
+link = ["glibc", "libX11", "libXrandr", "libXrender"]
+runtime = ["glibc", "libX11", "libXrandr", "libXrender"]
+build = ["make", "pkgconf", "xorgproto", "libX11", "libXrandr", "libXrender"]
+
+[[source]]
+url = "https://www.x.org/releases/individual/app/xrandr-1.5.3.tar.xz"
+sha256 = "f8dd7566adb74147fab9964680b6bbadee87cf406a7fcff51718a5e6949b841c"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf xrandr-1.5.3.tar.xz
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cd xrandr-1.5.3
+./configure --prefix=/usr --libdir=/usr/lib --disable-static \
+    CPPFLAGS="-I/pkg/deps/libX11/usr/include -I/pkg/deps/libXrandr/usr/include -I/pkg/deps/xorgproto/usr/include" \
+    LDFLAGS="-L/pkg/deps/libX11/usr/lib -L/pkg/deps/libXrandr/usr/lib -L/pkg/deps/libXrender/usr/lib"
+make -j8
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C xrandr-1.5.3 DESTDIR="$PKGDIR" install
+'''

@@ -1,0 +1,19 @@
+name = "vkd3d"
+version = "2.1"
+category = "media-libs"
+
+[dependencies]
+link = ["glibc", "gcc", "vulkan-loader"]
+runtime = ["glibc", "gcc", "vulkan-loader"]
+build = ["glibc", "llvm", "make", "mesa", "perl", "perl-json", "pkgconf", "bison", "flex", "vulkan-loader", "vulkan-headers", "wine", "spirv-headers"]
+
+[[source]]
+url = "https://dl.winehq.org/vkd3d/source/vkd3d-2.1.tar.xz"
+sha256 = "7510146aff2adfb4ae07ab890701a607e5ff7c66e57100cfc9f630ec92eeda6a"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "tar xJf vkd3d-2.1.tar.xz\nexport PATH=\"/pkg/deps/wine/usr/bin:/pkg/deps/perl/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nexport PERL5LIB=\"/pkg/deps/perl-json/usr/share/perl5\"\nfor pd in /pkg/deps/perl/usr/lib/perl5/5.44.0 /pkg/deps/perl/usr/lib/perl5/5.44.0/x86_64-linux /pkg/deps/perl/usr/lib/perl5/site_perl/5.44.0 /pkg/deps/perl/usr/lib/perl5/site_perl/5.44.0/x86_64-linux; do\n    if [ -d \"$pd\" ]; then PERL5LIB=\"$PERL5LIB:$pd\"; fi\ndone\nexport PERL5LIB\ncd vkd3d-2.1\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\n./configure --prefix=/usr --libdir=/usr/lib --disable-static \\\n    --disable-doxygen-doc --enable-tests \\\n    --without-spirv-tools --without-xcb --without-opengl \\\n    --without-ncurses \\\n    CFLAGS=\"-O2 -I/pkg/deps/vulkan-headers/usr/include -I/pkg/deps/spirv-headers/usr/include\" CPPFLAGS=\"-I/pkg/deps/spirv-headers/usr/include -I/pkg/deps/vulkan-headers/usr/include\" \\\n    LDFLAGS=\"-L/pkg/deps/vulkan-loader/usr/lib\"\nmake -j8\nmkdir -p /tmp/vkicd\nsed 's|\"/usr/lib/libvulkan_lvp.so\"|\"/pkg/deps/mesa/usr/lib/libvulkan_lvp.so\"|' /pkg/deps/mesa/usr/share/vulkan/icd.d/lvp_icd.x86_64.json > /tmp/vkicd/lvp.json\nif VK_ICD_FILENAMES=/tmp/vkicd/lvp.json LD_LIBRARY_PATH=\"/pkg/deps/vulkan-loader/usr/lib:/pkg/deps/mesa/usr/lib:/pkg/deps/llvm/usr/lib:${LD_LIBRARY_PATH:-}\" make -j1 check > check.log 2>&1; then\n    echo \"VKD3D make check PASSED\"\nelse\n    rc=$?\n    tail -160 check.log\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C vkd3d-2.1 DESTDIR=\"$PKGDIR\" install\n"

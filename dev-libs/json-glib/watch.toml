@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://download.gnome.org/sources/json-glib/1.10/"
+regex = 'json-glib-(1\.10\.[0-9]+)\.tar\.xz'
+url_template = "https://download.gnome.org/sources/json-glib/1.10/json-glib-{version}.tar.xz"

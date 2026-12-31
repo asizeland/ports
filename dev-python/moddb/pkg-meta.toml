@@ -1,0 +1,21 @@
+name = "moddb"
+version = "0.16.1"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "beautifulsoup4", "requests", "curl-adapter", "curl-cffi", "typing-extensions", "packaging"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/83/ae/827cfbe1ad2ec2cca0974f3cd1dbdb001c8336fc5bd6f065c5d243102609/moddb-0.16.1-py3-none-any.whl"
+filename = "moddb-0.16.1-py3-none-any.whl"
+sha256 = "10a3be9c378a988103085a359dd38fdb272b1e12df4c9c11b87c299799dec41d"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e moddb-0.16.1-py3-none-any.whl "$DEST"
+'''

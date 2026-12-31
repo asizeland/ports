@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/"
+regex = 'pygments\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\-py3\-none\-any\.whl'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-{version}-py3-none-any.whl"

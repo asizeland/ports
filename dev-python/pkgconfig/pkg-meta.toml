@@ -1,0 +1,21 @@
+name = "pkgconfig"
+version = "1.6.0"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/75/6f/f7ec07fba48f07c555cc4099481df644fbbc12067879072c17ac229f6556/pkgconfig-1.6.0-py3-none-any.whl"
+filename = "pkgconfig-1.6.0-py3-none-any.whl"
+sha256 = "98e71754855e9563838d952a160eb577edabb57782e49853edb5381927e6bea1"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e pkgconfig-1.6.0-py3-none-any.whl "$DEST"
+'''

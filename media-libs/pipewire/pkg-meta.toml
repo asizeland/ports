@@ -1,0 +1,20 @@
+name = "pipewire"
+version = "1.6.12"
+category = "media-libs"
+
+[dependencies]
+link = ["glibc", "glib", "ncurses", "openssl"]
+runtime = ["glibc", "glib", "ncurses", "openssl"]
+build = ["meson", "ninja", "python3", "pkgconf", "gettext", "glib", "ncurses", "openssl"]
+
+[[source]]
+url = "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz"
+filename = "pipewire-1.6.12.tar.gz"
+sha256 = "73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\ntar xzf pipewire-1.6.12.tar.gz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nmeson setup pipewire-1.6.12 pw-build \\\n    --wrap-mode=nofallback \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Ddefault_library=shared \\\n    -Ddocs=disabled -Dman=disabled -Dexamples=disabled \\\n    -Dtests=enabled -Dinstalled_tests=disabled \\\n    -Dgstreamer=disabled -Dgstreamer-device-provider=disabled \\\n    -Dlibsystemd=disabled -Dlogind=disabled -Dselinux=disabled \\\n    -Dpipewire-alsa=disabled -Dpipewire-jack=disabled -Dpipewire-v4l2=disabled \\\n    -Dsession-managers= -Dspa-plugins=enabled -Dalsa=disabled -Dbluez5=disabled \\\n    -Dffmpeg=disabled -Djack=disabled -Dv4l2=disabled -Ddbus=disabled \\\n    -Dlibcamera=disabled -Dvulkan=disabled -Dudev=disabled \\\n    -Dsystemd-system-service=disabled -Dsystemd-user-service=disabled \\\n    -Dsystemd-system-unit-dir=/usr/lib/systemd/system \\\n    -Dsystemd-user-unit-dir=/usr/lib/systemd/user\nninja -C pw-build\nexport XDG_RUNTIME_DIR=\"$SCRATCH/xdg-run\"\nmkdir -p \"$XDG_RUNTIME_DIR\"\nif meson test -C pw-build --print-errorlogs > \"$SCRATCH/pw-test.log\" 2>&1; then\n    echo \"PIPEWIRE meson test PASSED\"\nelse\n    rc=$?\n    tail -150 \"$SCRATCH/pw-test.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C pw-build install\n"

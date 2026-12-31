@@ -1,0 +1,43 @@
+name = "cffi"
+version = "2.1.1"
+category = "dev-python"
+
+[dependencies]
+link = ["glibc", "libffi"]
+runtime = ["glibc", "libffi", "pycparser"]
+build = ["python3", "setuptools", "libffi", "pkgconf"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz"
+filename = "cffi-2.1.1.tar.gz"
+sha256 = "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf cffi-2.1.1.tar.gz
+mkdir -p "$PWD/.pyboot"
+printf '%s\n' "import os; os.environ.get('SETUPTOOLS_USE_DISTUTILS', 'local') == 'local' and __import__('_distutils_hack').add_shim()" > "$PWD/.pyboot/sitecustomize.py"
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+export CPPFLAGS="-I/pkg/deps/libffi/usr/include"
+export LDFLAGS="-L/pkg/deps/libffi/usr/lib"
+cd cffi-2.1.1
+/pkg/deps/python3/usr/bin/python3 - <<'PYEOF'
+import re
+from pathlib import Path
+p = Path("pyproject.toml")
+if p.exists():
+    s = p.read_text()
+    s = re.sub(r'(?m)^license\s*=\s*"([^"]+)"$', r'license = {text = "\1"}', s)
+    s = re.sub(r'(?m)^license-files\s*=.*$', '', s)
+    p.write_text(s)
+PYEOF
+python3 setup.py build
+'''
+install = '''
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+cd cffi-2.1.1
+python3 setup.py install --root="$PKGDIR" --prefix=/usr --skip-build
+'''

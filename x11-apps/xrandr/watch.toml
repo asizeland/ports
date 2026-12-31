@@ -1,0 +1,4 @@
+type = "release-regex"
+url = "https://www.x.org/releases/individual/app/"
+regex = 'xrandr-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.xz'
+url_template = "https://www.x.org/releases/individual/app/xrandr-{version}.tar.xz"

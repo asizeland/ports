@@ -1,0 +1,27 @@
+name = "pciutils"
+version = "3.13.0"
+category = "sys-apps"
+
+[dependencies]
+link = ["glibc", "zlib"]
+runtime = ["glibc", "zlib"]
+build = ["make", "zlib"]
+
+[[source]]
+url = "https://www.kernel.org/pub/software/utils/pciutils/pciutils-3.13.0.tar.xz"
+sha256 = "77f11f78298502634d1af50308f15a5788629f6cf45cba376f5009aea4cb4926"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf pciutils-3.13.0.tar.xz
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C pciutils-3.13.0 -j8 PREFIX=/usr ZLIB=yes LIBKMOD=no HWDB=no DNS=no SHARED=yes \
+    CPPFLAGS="-I/pkg/deps/zlib/usr/include" LDFLAGS="-L/pkg/deps/zlib/usr/lib"
+'''
+install = '''
+export PATH="/pkg/deps/make/usr/bin:$PATH"
+make -C pciutils-3.13.0 DESTDIR="$PKGDIR" LSPCIDIR=/usr/bin PREFIX=/usr ZLIB=yes LIBKMOD=no HWDB=no DNS=no SHARED=yes install
+'''

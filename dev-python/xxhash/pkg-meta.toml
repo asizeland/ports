@@ -1,0 +1,43 @@
+name = "xxhash"
+version = "4.1.0"
+category = "dev-python"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["python3", "setuptools"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/c9/b5/3d11d3830ace56d67ea83136c24385c3b07da5a9bc62b73b0b94ac096da3/xxhash-4.1.0.tar.gz"
+filename = "xxhash-4.1.0.tar.gz"
+sha256 = "c9b288e4c1f5dae54417bc8a05e6f6daf505783d916b4783f4dd2f2e7d5db486"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xzf xxhash-4.1.0.tar.gz
+mkdir -p "$PWD/.pyboot"
+printf '%s\n' "import os; os.environ.get('SETUPTOOLS_USE_DISTUTILS', 'local') == 'local' and __import__('_distutils_hack').add_shim()" > "$PWD/.pyboot/sitecustomize.py"
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+export CPPFLAGS=""
+export LDFLAGS=""
+cd xxhash-4.1.0
+/pkg/deps/python3/usr/bin/python3 - <<'PYEOF'
+import re
+from pathlib import Path
+p = Path("pyproject.toml")
+if p.exists():
+    s = p.read_text()
+    s = re.sub(r'(?m)^license\s*=\s*"([^"]+)"$', r'license = {text = "\1"}', s)
+    s = re.sub(r'(?m)^license-files\s*=.*$', '', s)
+    p.write_text(s)
+PYEOF
+python3 setup.py build
+'''
+install = '''
+export PYTHONPATH="$PWD/.pyboot:/pkg/deps/setuptools/usr/lib/python3.13/site-packages"
+cd xxhash-4.1.0
+python3 setup.py install --root="$PKGDIR" --prefix=/usr --skip-build
+'''

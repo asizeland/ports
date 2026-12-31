@@ -1,0 +1,19 @@
+name = "fuse3"
+version = "3.18.3"
+category = "sys-fs"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["meson", "ninja", "python3", "pkgconf"]
+
+[[source]]
+url = "https://github.com/libfuse/libfuse/releases/download/fuse-3.18.3/fuse-3.18.3.tar.gz"
+sha256 = "bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nmkdir -p \"$SCRATCH/shim-bin\"\nprintf '#!/bin/sh\\nexit 0\\n' > \"$SCRATCH/shim-bin/chown\"\nprintf '#!/bin/sh\\nexit 0\\n' > \"$SCRATCH/shim-bin/mknod\"\nchmod 755 \"$SCRATCH/shim-bin/chown\" \"$SCRATCH/shim-bin/mknod\"\nexport PATH=\"$SCRATCH/shim-bin:$PATH\"\ntar xzf fuse-3.18.3.tar.gz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nmeson setup fuse-3.18.3 fuse-build \\\n    --wrap-mode=nofallback \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Ddefault_library=shared -Ddisable-mtab=true -Dinitscriptdir= \\\n    -Dutils=true -Dexamples=false -Duseroot=true -Dtests=true \\\n    -Denable-io-uring=false -Dudevrulesdir=/usr/lib/udev/rules.d\nninja -C fuse-build\n"
+install = "SCRATCH=\"$PWD\"\nmkdir -p \"$SCRATCH/shim-bin\"\nprintf '#!/bin/sh\\nexit 0\\n' > \"$SCRATCH/shim-bin/chown\"\nprintf '#!/bin/sh\\nexit 0\\n' > \"$SCRATCH/shim-bin/mknod\"\nchmod 755 \"$SCRATCH/shim-bin/chown\" \"$SCRATCH/shim-bin/mknod\"\nexport PATH=\"$SCRATCH/shim-bin:$PATH\"\nexport PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C fuse-build install\n"

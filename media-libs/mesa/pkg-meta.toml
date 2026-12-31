@@ -27,9 +27,9 @@ export PYTHONPATH="/pkg/deps/mako/usr/lib/python3.13/site-packages:/pkg/deps/mar
 meson setup mesa-24.3.4 mesa-build \
     --prefix=/usr --libdir=/usr/lib --buildtype=release \
     -Dplatforms=x11 -Degl-native-platform=x11 \
-    -Dgallium-drivers=crocus,iris,softpipe -Dvulkan-drivers=[] \
+    -Dgallium-drivers=crocus,iris,softpipe,llvmpipe -Dvulkan-drivers=swrast \
     -Ddri-drivers-path=/usr/lib/dri \
-    -Dllvm=enabled -Dshared-llvm=enabled -Dcpp_rtti=false -Ddraw-use-llvm=false \
+    -Dllvm=enabled -Dshared-llvm=enabled -Dcpp_rtti=false -Ddraw-use-llvm=true \
     -Dglx=dri -Degl=enabled -Dgbm=enabled -Dglvnd=enabled \
     -Dopengl=true -Dgles1=enabled -Dgles2=enabled \
     -Dgallium-vdpau=disabled -Dgallium-va=disabled \

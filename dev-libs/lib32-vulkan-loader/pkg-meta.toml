@@ -1,0 +1,104 @@
+name = "lib32-vulkan-loader"
+version = "1.4.370"
+category = "dev-libs"
+
+[dependencies]
+link = ["lib32-glibc"]
+runtime = ["glibc", "lib32-glibc"]
+build = ["binutils", "cmake", "gcc", "lib32-cross-dev", "lib32-glibc", "make", "pkgconf", "python3", "vulkan-headers", "xorgproto"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+filename = "vulkan-loader-1.4.370.0.tar.gz"
+sha256 = "9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+SYSROOT="$PWD/lib32-sysroot"
+mkdir -p "$SYSROOT"
+cp -a /pkg/deps/lib32-cross-dev/usr/lib/lib32-sysroot/. "$SYSROOT/"
+for f in "$SYSROOT/usr/i686-linux-gnu/lib/libc.so" "$SYSROOT/usr/i686-linux-gnu/lib/libm.so"; do
+    if [ -f "$f" ]; then sed -i "s|/usr/i686-linux-gnu|$SYSROOT/usr/i686-linux-gnu|g" "$f"; fi
+done
+mkdir -p "$PWD/gcc32-lib"
+for f in "$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13/"*.o "$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13/"lib*.a; do
+    [ -e "$f" ] || continue
+    ln -sf "$f" "$PWD/gcc32-lib/$(basename "$f")"
+done
+WRAP="$PWD/cc32.sh"
+cat > "$WRAP" <<CC32EOF
+#!/bin/sh
+exec /pkg/deps/gcc/usr/bin/gcc -m32 -I$SYSROOT/usr/i686-linux-gnu/include \
+    -B$PWD/gcc32-lib/ \
+    -B$SYSROOT/usr/i686-linux-gnu/lib/ \
+    -L$SYSROOT/usr/i686-linux-gnu/lib \
+    -L$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13 \
+    -static-libgcc -Wl,--dynamic-linker=/lib/ld-linux.so.2 "\$@"
+CC32EOF
+chmod 755 "$WRAP"
+CXXWRAP="$PWD/cxx32.sh"
+cat > "$CXXWRAP" <<CXX32EOF
+#!/bin/sh
+exec /pkg/deps/gcc/usr/bin/g++ -m32 -I$SYSROOT/usr/i686-linux-gnu/include \
+    -B$PWD/gcc32-lib/ \
+    -B$SYSROOT/usr/i686-linux-gnu/lib/ \
+    -L$SYSROOT/usr/i686-linux-gnu/lib \
+    -L$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13 \
+    -static-libgcc -static-libstdc++ -Wl,--dynamic-linker=/lib/ld-linux.so.2 "\$@"
+CXX32EOF
+chmod 755 "$CXXWRAP"
+CCBUILD="$PWD/ccbuild.sh"
+cat > "$CCBUILD" <<CBEOF
+#!/bin/sh
+unset LIBRARY_PATH
+exec /pkg/deps/gcc/usr/bin/gcc -std=gnu17 "\$@"
+CBEOF
+chmod 755 "$CCBUILD"
+P32=""; L32=""
+for d in /pkg/deps/lib32-*/usr/lib32/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do
+    if [ -d "$d" ]; then P32="${P32:+$P32:}$d"; fi
+done
+for d in /pkg/deps/lib32-*/usr/lib32; do
+    if [ -d "$d" ]; then L32="${L32:+$L32:}$d"; fi
+done
+export PKG_CONFIG_PATH=""
+export PKG_CONFIG_LIBDIR="$P32"
+export LIBRARY_PATH="$L32:$SYSROOT/usr/i686-linux-gnu/lib:$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13"
+export C_INCLUDE_PATH="$SYSROOT/usr/i686-linux-gnu/include"
+mkdir -p /lib
+ln -sf /pkg/deps/lib32-glibc/lib/ld-linux.so.2 /lib/ld-linux.so.2
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:/pkg/deps/lib32-glibc/usr/lib32:$L32"
+export CC="$WRAP" CXX="$CXXWRAP"
+export CPP="$WRAP -E" CXXCPP="$CXXWRAP -E"
+export CC_FOR_BUILD="$CCBUILD" CPP_FOR_BUILD="$CCBUILD -E"
+export PATH="/pkg/deps/binutils/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/pkgconf/usr/bin:/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:$PATH"
+cat > "$PWD/i686-cross.ini" <<CROSSEOF
+[binaries]
+c = '$WRAP'
+cpp = '$CXXWRAP'
+pkg-config = '/pkg/deps/pkgconf/usr/bin/pkgconf'
+ar = '/pkg/deps/binutils/usr/bin/ar'
+strip = '/pkg/deps/binutils/usr/bin/strip'
+
+[host_machine]
+system = 'linux'
+cpu_family = 'x86'
+cpu = 'i686'
+endian = 'little'
+CROSSEOF
+
+tar xzf vulkan-loader-1.4.370.0.tar.gz
+export PATH="/pkg/deps/cmake/usr/bin:/pkg/deps/python3/usr/bin:$PATH"
+cmake -S Vulkan-Loader-vulkan-sdk-1.4.370.0 -B vk32-build     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr     -DCMAKE_INSTALL_LIBDIR=lib32 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY     -DCMAKE_C_COMPILER="$WRAP" -DCMAKE_SKIP_RPATH=ON     -DCMAKE_LIBRARY_PATH="$L32"     -DVULKAN_HEADERS_INSTALL_DIR=/pkg/deps/vulkan-headers/usr     -DCMAKE_PREFIX_PATH=/pkg/deps/vulkan-headers/usr     -DPython3_EXECUTABLE=/pkg/deps/python3/usr/bin/python3     -DBUILD_TESTS=OFF -DBUILD_WERROR=OFF     -DBUILD_WSI_XCB_SUPPORT=OFF -DBUILD_WSI_XLIB_SUPPORT=OFF     -DBUILD_WSI_XLIB_XRANDR_SUPPORT=OFF -DBUILD_WSI_WAYLAND_SUPPORT=OFF     -DBUILD_WSI_DIRECTFB_SUPPORT=OFF
+cmake --build vk32-build --parallel 8
+
+'''
+install = '''
+export PATH="/pkg/deps/cmake/usr/bin:$PATH"
+DESTDIR="$PKGDIR" cmake --install vk32-build
+rm -rf "$PKGDIR/usr/share" "$PKGDIR/usr/bin" "$PKGDIR/etc" "$PKGDIR/usr/lib" "$PKGDIR/usr/include"
+rm -f "$PKGDIR"/usr/lib32/*.la
+'''
