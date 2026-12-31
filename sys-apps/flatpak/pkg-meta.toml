@@ -1,0 +1,20 @@
+name = "flatpak"
+version = "1.18.6"
+category = "sys-apps"
+
+[dependencies]
+link = ["glibc", "glib", "libarchive", "libostree", "curl", "libxml2", "json-glib", "gdk-pixbuf", "libseccomp", "libcap", "fuse3", "zstd", "gpgme", "appstream"]
+runtime = ["glibc", "glib", "libarchive", "libostree", "curl", "libxml2", "json-glib", "gdk-pixbuf", "libseccomp", "libcap", "fuse3", "zstd", "gpgme", "appstream", "bubblewrap", "xdg-dbus-proxy"]
+build = ["appstream", "bison", "bubblewrap", "curl", "fuse3", "gdk-pixbuf", "gettext", "glib", "gpgme", "json-glib", "libarchive", "libcap", "libostree", "libseccomp", "libxml2", "meson", "ninja", "pkgconf", "pyparsing", "python3", "xdg-dbus-proxy", "zstd"]
+
+[[source]]
+url = "https://github.com/flatpak/flatpak/releases/download/1.18.6/flatpak-1.18.6.tar.xz"
+sha256 = "a822afacfc3a36196dbf7fa567f8d366114779564146903fceef0805b5147a14"
+filename = "flatpak-1.18.6.tar.xz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\ntar xJf flatpak-1.18.6.tar.xz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:$PATH\"\nexport PYTHONPATH=\"$(for d in /pkg/deps/*/usr/lib/python3*/site-packages; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)\"\nrm -rf fp-build\nmeson setup --wrap-mode=nofallback flatpak-1.18.6 fp-build \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Dsystem_bubblewrap=/pkg/deps/bubblewrap/usr/bin/bwrap \\\n    -Dsystem_dbus_proxy=/pkg/deps/xdg-dbus-proxy/usr/bin/xdg-dbus-proxy \\\n    -Dsystem_fusermount=/usr/bin/fusermount3 \\\n    -Dsystem_helper=disabled \\\n    -Dsystemd=disabled \\\n    -Dseccomp=enabled \\\n    -Dlibzstd=enabled \\\n    -Dmalcontent=disabled \\\n    -Ddconf=disabled \\\n    -Dgir=disabled \\\n    -Dgtkdoc=disabled \\\n    -Ddocbook_docs=disabled \\\n    -Dman=disabled \\\n    -Dtests=false \\\n    -Dinstalled_tests=false \\\n    -Dxauth=disabled \\\n    -Dwayland_security_context=disabled \\\n    -Dselinux_module=disabled\npython3 - <<'PYCFG'\nfrom pathlib import Path\np = Path('fp-build/config.h')\ns = p.read_text()\nimport re\ns, n1 = re.subn(r'#define HELPER .*', '#define HELPER \"/usr/bin/bwrap\"', s)\ns, n2 = re.subn(r'#define DBUSPROXY .*', '#define DBUSPROXY \"/usr/bin/xdg-dbus-proxy\"', s)\nassert n1 == 1 and n2 == 1, (n1, n2)\np.write_text(s)\nprint(\"config.h HELPER/DBUSPROXY set to /usr/bin paths\")\nPYCFG\nninja -C fp-build -j8\npython3 - <<'PYBIN'\nfrom pathlib import Path\nb = Path('fp-build/app/flatpak').read_bytes()\nassert b'/usr/bin/bwrap' in b and b'/usr/bin/xdg-dbus-proxy' in b\nassert b'/pkg/deps/bubblewrap' not in b and b'/pkg/deps/xdg-dbus-proxy' not in b\nprint(\"flatpak binary baked paths verified: /usr/bin/bwrap and /usr/bin/xdg-dbus-proxy only\")\nPYBIN\n\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C fp-build install\n"
