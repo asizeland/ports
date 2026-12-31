@@ -1,0 +1,20 @@
+name = "vala"
+version = "0.56.19"
+category = "dev-lang"
+
+[dependencies]
+link = ["glibc", "glib"]
+runtime = ["glibc", "glib"]
+build = ["dbus", "gcc", "glib", "gobject-introspection", "make", "pkgconf", "python3"]
+
+[[source]]
+url = "https://download.gnome.org/sources/vala/0.56/vala-0.56.19.tar.xz"
+sha256 = "5ad7cbbfcc0de61b403d6797c9ef60455bfbebd8e162aec33b5b0b097adfb9d5"
+filename = "vala-0.56.19.tar.xz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nSCRATCH=\"$PWD\"\ntar xJf vala-0.56.19.tar.xz\nexport PATH=\"/pkg/deps/glib/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nexport GI_GIRDIR=/pkg/deps/gobject-introspection/usr/share/gir-1.0\ncd vala-0.56.19\n./configure --prefix=/usr --libdir=/usr/lib --disable-static --enable-shared --disable-valadoc \\\n    CPPFLAGS=\"$CPPFLAGS -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nmake -j8\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\nif [ ! -f /etc/machine-id ]; then\n    /pkg/deps/python3/usr/bin/python3 -c \"import uuid; open('/etc/machine-id','w').write(uuid.uuid4().hex)\"\nfi\nmkdir -p \"$SCRATCH/dtest-bin\"\ncat > \"$SCRATCH/dtest-bin/dbus-daemon\" <<'DBEOF'\n#!/pkg/deps/python3/usr/bin/python3\nimport os, sys\nargs = ['--config-file=/pkg/deps/dbus/usr/share/dbus-1/session.conf' if a == '--session' else a for a in sys.argv[1:]]\nos.execv('/pkg/deps/dbus/usr/bin/dbus-daemon', ['dbus-daemon'] + args)\nDBEOF\nchmod 755 \"$SCRATCH/dtest-bin/dbus-daemon\"\nif make -j4 -k check PATH=\"$SCRATCH/dtest-bin:/pkg/deps/dbus/usr/bin:$PATH\"  GI_GIRDIR=/pkg/deps/gobject-introspection/usr/share/gir-1.0 > \"$SCRATCH/vala-check.log\" 2>&1; then\n    echo \"VALA make check PASSED\"\n    tail -30 \"$SCRATCH/vala-check.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/vala-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C vala-0.56.19 DESTDIR=\"$PKGDIR\" install\nrm -f \"$PKGDIR\"/usr/lib/*.la\n"
