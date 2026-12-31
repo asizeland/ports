@@ -1,0 +1,20 @@
+name = "umockdev"
+version = "0.21.0"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "glib", "libpcap", "eudev"]
+runtime = ["glibc", "glib", "libpcap", "eudev"]
+build = ["coreutils", "eudev", "glib", "gobject-introspection", "libgudev", "libpcap", "meson", "ninja", "pkgconf", "python3", "vala", "which"]
+
+[[source]]
+url = "https://github.com/martinpitt/umockdev/releases/download/0.21.0/umockdev-0.21.0.tar.xz"
+sha256 = "0b50956d502b7deb4582e40eed8f0e3298c9cd0c97ddb5256eb691fd5474aa57"
+filename = "umockdev-0.21.0.tar.xz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "mkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\nSCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nSCRATCH=\"$PWD\"\ntar xf umockdev-0.21.0.tar.xz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:$PATH\"\nmkdir -p \"$SCRATCH/valac-wrap\"\ncat > \"$SCRATCH/valac-wrap/valac\" <<'VAEOF'\n#!/bin/sh\nexport LD_LIBRARY_PATH=\"/pkg/deps/vala/usr/lib:/pkg/deps/vala/usr/lib/vala-0.56:${LD_LIBRARY_PATH:-}\"\nfor b in /pkg/deps/vala/usr/bin/valac /pkg/deps/vala/usr/bin/valac-*; do\n    if [ -x \"$b\" ]; then exec \"$b\" --vapidir=/pkg/deps/vala/usr/share/vala-0.56/vapi \"$@\"; fi\ndone\nexit 127\nVAEOF\nchmod 755 \"$SCRATCH/valac-wrap/valac\"\nexport PATH=\"$SCRATCH/valac-wrap:$PATH\"\nPYP=\"\"\nfor d in /pkg/deps/*/usr/lib/python3*/site-packages; do\n    if [ -d \"$d\" ]; then PYP=\"${PYP:+$PYP:}$d\"; fi\ndone\nexport PYTHONPATH=\"$PYP\"\nGTP=\"\"\nfor d in /pkg/deps/*/usr/lib/girepository-1.0; do\n    if [ -d \"$d\" ]; then GTP=\"${GTP:+$GTP:}$d\"; fi\ndone\nexport GI_TYPELIB_PATH=\"$GTP\"\n\nrm -rf umd-build\n\nNLD=\"\"\nOLDIFS=\"$IFS\"\nIFS=\":\"\nfor d in ${LD_LIBRARY_PATH:-}; do\n    case \"$d\" in */ncurses/*) ;; *) NLD=\"${NLD:+$NLD:}$d\" ;; esac\ndone\nIFS=\"$OLDIFS\"\nexport LD_LIBRARY_PATH=\"$NLD\"\n\nexport PATH=\"/pkg/deps/coreutils/usr/bin:$PATH\"\nmeson setup --wrap-mode=nofallback umockdev-0.21.0 umd-build      --prefix=/usr --libdir=/usr/lib --buildtype=release      -Dgtk_doc=false\nninja -C umd-build -j8\nif meson test -C umd-build --print-errorlogs --timeout-multiplier 2 > \"$SCRATCH/umd-test.log\" 2>&1; then\n    echo \"UMOCKDEV meson test PASSED\"\n    tail -25 \"$SCRATCH/umd-test.log\"\nelse\n    rc=$?\n    tail -150 \"$SCRATCH/umd-test.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C umd-build install\n"

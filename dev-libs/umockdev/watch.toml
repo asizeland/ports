@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://github.com/martinpitt/umockdev/releases/download/0.21.0/"
+regex = 'umockdev\-([0-9]+(?:\.[0-9]+)*)\.tar\.xz'
+stable_regex = '^[0-9]+(\.[0-9]+)*$'
+url_template = "https://github.com/martinpitt/umockdev/releases/download/{version}/umockdev-{version}.tar.xz"
