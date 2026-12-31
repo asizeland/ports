@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://github.com/libarchive/libarchive/releases/download/v3.8.12/"
+regex = 'libarchive\-([0-9]+(?:\.[0-9]+)*)\.tar\.gz'
+stable_regex = '^[0-9]+(\.[0-9]+)*$'
+url_template = "https://github.com/libarchive/libarchive/releases/download/v{version}/libarchive-{version}.tar.gz"

@@ -1,0 +1,20 @@
+name = "xdg-dbus-proxy"
+version = "0.1.9"
+category = "net-libs"
+
+[dependencies]
+link = ["glibc", "glib"]
+runtime = ["glibc", "glib"]
+build = ["meson", "ninja", "python3", "pkgconf", "glib", "dbus"]
+
+[[source]]
+url = "https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz"
+filename = "xdg-dbus-proxy-0.1.9.tar.xz"
+sha256 = "5450dda586ec3bb3ca709d311e845487883faa3b09cf562608d7e84f4311dced"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nSCRATCH=\"$PWD\"\ntar xf xdg-dbus-proxy-0.1.9.tar.xz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/dbus/usr/bin:$PATH\"\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\nmeson setup --wrap-mode=nofallback xdg-dbus-proxy-0.1.9 xdp-build \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release\nninja -C xdp-build\n\nmkdir -p \"$SCRATCH/dtest-bin\"\ncat > \"$SCRATCH/dtest-bin/dbus-daemon\" <<'DBEOF'\n#!/bin/sh\nexec /pkg/deps/python3/usr/bin/python3 -c 'import os,sys; args=[a for a in sys.argv[1:] if a != \"--session\"]; os.execv(\"/pkg/deps/dbus/usr/bin/dbus-daemon\", [\"dbus-daemon\", \"--config-file\", \"/pkg/deps/dbus/usr/share/dbus-1/session.conf\"] + args)' \"$@\"\nDBEOF\nchmod 755 \"$SCRATCH/dtest-bin/dbus-daemon\"\nif PATH=\"$SCRATCH/dtest-bin:$PATH\" LD_LIBRARY_PATH=\"/pkg/deps/dbus/usr/lib:${LD_LIBRARY_PATH:-}\" meson test -C xdp-build --print-errorlogs > \"$SCRATCH/xdp-test.log\" 2>&1; then\n    echo \"XDG-DBUS-PROXY meson test PASSED\"\n    tail -15 \"$SCRATCH/xdp-test.log\"\nelse\n    rc=$?\n    tail -100 \"$SCRATCH/xdp-test.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C xdp-build install\n"

@@ -1,0 +1,20 @@
+name = "libarchive"
+version = "3.8.12"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "zlib", "bzip2", "xz", "zstd"]
+runtime = ["glibc", "zlib", "bzip2", "xz", "zstd"]
+build = ["cmake", "ninja", "make", "python3", "pkgconf", "zlib", "bzip2", "xz", "zstd"]
+
+[[source]]
+url = "https://github.com/libarchive/libarchive/releases/download/v3.8.12/libarchive-3.8.12.tar.gz"
+filename = "libarchive-3.8.12.tar.gz"
+sha256 = "6f7a14d9988277aa115ef9b6c83a4aaae8e0ff0aa5861ed1e743dbd81f4d7454"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\ntar xzf libarchive-3.8.12.tar.gz\nexport PATH=\"/pkg/deps/cmake/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/make/usr/bin:$PATH\"\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\nrm -rf la-build\ncmake -S libarchive-3.8.12 -B la-build -G Ninja \\\n    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \\\n    -DCMAKE_INCLUDE_PATH=\"/pkg/deps/bzip2/usr/include;/pkg/deps/xz/usr/include;/pkg/deps/zstd/usr/include\" \\\n    -DCMAKE_LIBRARY_PATH=\"/pkg/deps/bzip2/usr/lib;/pkg/deps/xz/usr/lib;/pkg/deps/zstd/usr/lib\" \\\n    -DBZIP2_INCLUDE_DIR=/pkg/deps/bzip2/usr/include \\\n    -DBZIP2_LIBRARIES=$(ls /pkg/deps/bzip2/usr/lib/libbz2.so | head -1) \\\n    -DZLIB_INCLUDE_DIR=/pkg/deps/zlib/usr/include \\\n    -DZLIB_LIBRARY=/pkg/deps/zlib/usr/lib/libz.so \\\n    -DZLIB_LIBRARIES=/pkg/deps/zlib/usr/lib/libz.so \\\n    -DBUILD_SHARED_LIBS=ON -DENABLE_TEST=ON -DENABLE_WERROR=OFF \\\n    -DENABLE_ZLIB=ON -DENABLE_BZip2=ON -DENABLE_LZMA=ON -DENABLE_ZSTD=ON \\\n    -DENABLE_LZ4=OFF -DENABLE_LZO=OFF -DENABLE_LIBB2=OFF \\\n    -DENABLE_EXPAT=OFF -DENABLE_LIBXML2=OFF -DENABLE_BSDXML=OFF -DENABLE_OPENSSL=OFF -DENABLE_MD=OFF \\\n    -DENABLE_NETTLE=OFF -DENABLE_CNG=OFF -DENABLE_MBEDTLS=OFF \\\n    -DENABLE_ACL=OFF -DENABLE_XATTR=OFF -DENABLE_ICONV=OFF \\\n    -DENABLE_TAR=OFF -DENABLE_CPIO=OFF -DENABLE_CAT=OFF -DENABLE_UNZIP=OFF\nninja -C la-build -j8\nif ctest --test-dir la-build --output-on-failure --parallel 1 --timeout 600 > \"$SCRATCH/la-ctest.log\" 2>&1; then\n    echo \"LIBARCHIVE ctest PASSED\"\n    tail -15 \"$SCRATCH/la-ctest.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/la-ctest.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/cmake/usr/bin:/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" cmake --install la-build\n"
