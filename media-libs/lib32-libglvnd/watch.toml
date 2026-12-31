@@ -1,5 +1,5 @@
 type = "release-regex"
-url = "https://github.com/asizeland/ports/releases/download/distfiles/libglvnd-1.7.1.tar.gz/../"
-regex = 'libglvnd\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\.tar\.gz'
-stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url = "https://github.com/asizeland/ports/releases/download/distfiles/"
+regex = 'libglvnd\-([0-9]+(?:\.[0-9]+)*)\.tar\.gz'
+stable_regex = '^[0-9]+(\.[0-9]+)*$'
 url_template = "https://github.com/asizeland/ports/releases/download/distfiles/libglvnd-{version}.tar.gz"

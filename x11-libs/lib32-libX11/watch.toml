@@ -1,5 +1,5 @@
 type = "release-regex"
-url = "https://www.x.org/releases/individual/lib/libX11-1.8.14.tar.xz/../"
-regex = 'libX11\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\.tar\.xz'
-stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url = "https://www.x.org/releases/individual/lib/"
+regex = 'libX11\-([0-9]+(?:\.[0-9]+)*)\.tar\.xz'
+stable_regex = '^[0-9]+(\.[0-9]+)*$'
 url_template = "https://www.x.org/releases/individual/lib/libX11-{version}.tar.xz"

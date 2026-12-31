@@ -1,5 +1,5 @@
 type = "release-regex"
-url = "https://files.pythonhosted.org/packages/3a/89/01df16cdc9c60c07956756c90fe92c684021003079e358a78e213bce45a2/cbor2-5.7.0.tar.gz/../"
+url = "https://files.pythonhosted.org/packages/3a/89/01df16cdc9c60c07956756c90fe92c684021003079e358a78e213bce45a2/"
 regex = 'cbor2\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\.tar\.gz'
 stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
 url_template = "https://files.pythonhosted.org/packages/3a/89/01df16cdc9c60c07956756c90fe92c684021003079e358a78e213bce45a2/cbor2-{version}.tar.gz"
