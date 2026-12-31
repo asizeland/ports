@@ -1,0 +1,38 @@
+name = "cbor2"
+version = "5.7.0"
+category = "dev-python"
+
+# Pure-Python install from sdist package dir; upstream pytest suite runs in build.
+[dependencies]
+link = []
+runtime = ["python3"]
+build = ["python3", "pytest", "hypothesis", "sortedcontainers", "packaging", "pluggy", "pygments", "iniconfig"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/3a/89/01df16cdc9c60c07956756c90fe92c684021003079e358a78e213bce45a2/cbor2-5.7.0.tar.gz"
+filename = "cbor2-5.7.0.tar.gz"
+sha256 = "3f6d843f4db4d0ec501c46453c22a4fbebb1abfb5b740e1bcab34c615cd7406b"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+
+tar xzf cbor2-5.7.0.tar.gz
+export PYTHONPATH="$PWD/cbor2-5.7.0:/pkg/deps/pytest/usr/lib/python3.13/site-packages:/pkg/deps/hypothesis/usr/lib/python3.13/site-packages:/pkg/deps/sortedcontainers/usr/lib/python3.13/site-packages:/pkg/deps/pluggy/usr/lib/python3.13/site-packages:/pkg/deps/pygments/usr/lib/python3.13/site-packages:/pkg/deps/iniconfig/usr/lib/python3.13/site-packages:/pkg/deps/packaging/usr/lib/python3.13/site-packages"
+python3 -m pytest -q cbor2-5.7.0/tests
+'''
+install = '''
+
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST/cbor2" "$DEST/cbor2-5.7.0.dist-info"
+cp -a cbor2-5.7.0/cbor2/. "$DEST/cbor2/"
+if [ -f cbor2-5.7.0/cbor2.egg-info/PKG-INFO ]; then
+    cp cbor2-5.7.0/cbor2.egg-info/PKG-INFO "$DEST/cbor2-5.7.0.dist-info/METADATA"
+else
+    printf 'Metadata-Version: 2.1\nName: cbor2\nVersion: 5.7.0\n' > "$DEST/cbor2-5.7.0.dist-info/METADATA"
+fi
+printf 'Wheel-Version: 1.0\nGenerator: yakimo\nRoot-Is-Purelib: true\nTag: py3-none-any\n' > "$DEST/cbor2-5.7.0.dist-info/WHEEL"
+touch "$DEST/cbor2-5.7.0.dist-info/RECORD"
+'''

@@ -1,0 +1,22 @@
+name = "pytest"
+version = "9.2.0"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "iniconfig", "pluggy", "pygments", "packaging"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl"
+filename = "pytest-9.2.0-py3-none-any.whl"
+sha256 = "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e pytest-9.2.0-py3-none-any.whl "$DEST"
+'''

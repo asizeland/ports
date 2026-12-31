@@ -1,0 +1,23 @@
+name = "hypothesis"
+version = "6.179.0"
+category = "dev-python"
+
+[dependencies]
+link = ["glibc", "gcc"]
+runtime = ["glibc", "gcc", "python3", "sortedcontainers"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/8f/18/1423b96fa7131c96a96522dd65e03417a1243ae9c04cd71ddccc91e6c699/hypothesis-6.179.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+filename = "hypothesis-6.179.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+sha256 = "21f267fb0177161ecbab67cfdff05fa3a041814c919d24e2b78548924b40a572"
+
+[build]
+system = "none"
+
+[scripts]
+install = '''
+DEST="$PKGDIR/usr/lib/python3.13/site-packages"
+mkdir -p "$DEST"
+/pkg/deps/python3/usr/bin/python3 -m zipfile -e hypothesis-6.179.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl "$DEST"
+'''

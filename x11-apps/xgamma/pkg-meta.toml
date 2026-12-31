@@ -1,0 +1,27 @@
+name = "xgamma"
+version = "1.0.7"
+category = "x11-apps"
+
+[dependencies]
+link = ["glibc", "libX11", "libXxf86vm"]
+runtime = ["glibc", "libX11", "libXxf86vm"]
+build = ["make", "pkgconf", "libX11", "libXxf86vm", "xorgproto"]
+
+[[source]]
+url = "https://www.x.org/releases/individual/app/xgamma-1.0.7.tar.xz"
+sha256 = "1c79dae85a8953a15f4fe5c2895a033307b43b8613456c87ec47b374b113bc8f"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+tar xf xgamma-1.0.7.tar.xz
+export PATH="/pkg/deps/pkgconf/usr/bin:/pkg/deps/make/usr/bin:$PATH"
+cd xgamma-1.0.7
+./configure --prefix=/usr --libdir=/usr/lib --disable-static
+make -j8
+'''
+install = '''
+make -C xgamma-1.0.7 DESTDIR="$PKGDIR" install
+'''

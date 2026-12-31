@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://www.x.org/releases/individual/lib/libXxf86vm-1.1.7.tar.xz/../"
+regex = 'libXxf86vm\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\.tar\.xz'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://www.x.org/releases/individual/lib/libXxf86vm-{version}.tar.xz"

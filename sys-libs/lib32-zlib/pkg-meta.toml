@@ -1,0 +1,105 @@
+name = "lib32-zlib"
+version = "1.4"
+category = "sys-libs"
+
+[dependencies]
+link = ["lib32-glibc"]
+runtime = ["glibc", "lib32-glibc"]
+build = ["binutils", "gcc", "lib32-cross-dev", "make", "pkgconf", "xorgproto"]
+
+[[source]]
+url = "https://zlib.net/fossils/zlib-1.4.tar.gz"
+filename = "zlib-1.4.tar.gz"
+sha256 = "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
+
+[build]
+system = "custom"
+
+[scripts]
+build = '''
+SYSROOT="$PWD/lib32-sysroot"
+mkdir -p "$SYSROOT"
+cp -a /pkg/deps/lib32-cross-dev/usr/lib/lib32-sysroot/. "$SYSROOT/"
+for f in "$SYSROOT/usr/i686-linux-gnu/lib/libc.so" "$SYSROOT/usr/i686-linux-gnu/lib/libm.so"; do
+    if [ -f "$f" ]; then sed -i "s|/usr/i686-linux-gnu|$SYSROOT/usr/i686-linux-gnu|g" "$f"; fi
+done
+mkdir -p "$PWD/gcc32-lib"
+for f in "$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13/"*.o "$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13/"lib*.a; do
+    [ -e "$f" ] || continue
+    ln -sf "$f" "$PWD/gcc32-lib/$(basename "$f")"
+done
+WRAP="$PWD/cc32.sh"
+cat > "$WRAP" <<CC32EOF
+#!/bin/sh
+exec /pkg/deps/gcc/usr/bin/gcc -m32 -I$SYSROOT/usr/i686-linux-gnu/include \
+    -B$PWD/gcc32-lib/ \
+    -B$SYSROOT/usr/i686-linux-gnu/lib/ \
+    -L$SYSROOT/usr/i686-linux-gnu/lib \
+    -L$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13 \
+    -static-libgcc -Wl,--dynamic-linker=/lib/ld-linux.so.2 "\$@"
+CC32EOF
+chmod 755 "$WRAP"
+CXXWRAP="$PWD/cxx32.sh"
+cat > "$CXXWRAP" <<CXX32EOF
+#!/bin/sh
+exec /pkg/deps/gcc/usr/bin/g++ -m32 -I$SYSROOT/usr/i686-linux-gnu/include \
+    -B$PWD/gcc32-lib/ \
+    -B$SYSROOT/usr/i686-linux-gnu/lib/ \
+    -L$SYSROOT/usr/i686-linux-gnu/lib \
+    -L$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13 \
+    -static-libgcc -static-libstdc++ -Wl,--dynamic-linker=/lib/ld-linux.so.2 "\$@"
+CXX32EOF
+chmod 755 "$CXXWRAP"
+CCBUILD="$PWD/ccbuild.sh"
+cat > "$CCBUILD" <<CBEOF
+#!/bin/sh
+unset LIBRARY_PATH
+exec /pkg/deps/gcc/usr/bin/gcc -std=gnu17 "\$@"
+CBEOF
+chmod 755 "$CCBUILD"
+P32=""; L32=""
+for d in /pkg/deps/lib32-*/usr/lib32/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do
+    if [ -d "$d" ]; then P32="${P32:+$P32:}$d"; fi
+done
+for d in /pkg/deps/lib32-*/usr/lib32; do
+    if [ -d "$d" ]; then L32="${L32:+$L32:}$d"; fi
+done
+export PKG_CONFIG_PATH=""
+export PKG_CONFIG_LIBDIR="$P32"
+export LIBRARY_PATH="$L32:$SYSROOT/usr/i686-linux-gnu/lib:$SYSROOT/usr/lib/gcc-cross/i686-linux-gnu/13"
+export C_INCLUDE_PATH="$SYSROOT/usr/i686-linux-gnu/include"
+mkdir -p /lib
+ln -sf /pkg/deps/lib32-glibc/lib/ld-linux.so.2 /lib/ld-linux.so.2
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:/pkg/deps/lib32-glibc/usr/lib32:$L32"
+export CC="$WRAP" CXX="$CXXWRAP"
+export CPP="$WRAP -E" CXXCPP="$CXXWRAP -E"
+export CC_FOR_BUILD="$CCBUILD" CPP_FOR_BUILD="$CCBUILD -E"
+export PATH="/pkg/deps/binutils/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/pkgconf/usr/bin:/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:$PATH"
+cat > "$PWD/i686-cross.ini" <<CROSSEOF
+[binaries]
+c = '$WRAP'
+cpp = '$CXXWRAP'
+pkg-config = '/pkg/deps/pkgconf/usr/bin/pkgconf'
+ar = '/pkg/deps/binutils/usr/bin/ar'
+strip = '/pkg/deps/binutils/usr/bin/strip'
+
+[host_machine]
+system = 'linux'
+cpu_family = 'x86'
+cpu = 'i686'
+endian = 'little'
+CROSSEOF
+
+
+tar xzf zlib-1.4.tar.gz
+cd zlib-1.4
+CC="$WRAP" CFLAGS="-O2" ./configure --prefix=/usr --libdir=/usr/lib32 --includedir=/usr/lib32/include --shared
+make -j8
+
+'''
+install = '''
+make -C zlib-1.4 DESTDIR="$PKGDIR" includedir=/usr/lib32/include install
+rm -rf "$PKGDIR/usr/share" "$PKGDIR/usr/bin" "$PKGDIR/etc"
+rm -f "$PKGDIR"/usr/lib32/*.la
+rm -rf "$PKGDIR/usr/lib"
+'''

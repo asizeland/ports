@@ -1,0 +1,18 @@
+name = "perl-json"
+version = "4.10"
+category = "dev-lang"
+
+[dependencies]
+runtime = ["perl"]
+build = ["make", "perl"]
+
+[[source]]
+url = "https://cpan.metacpan.org/modules/by-module/JSON/JSON-4.10.tar.gz"
+sha256 = "df8b5143d9a7de99c47b55f1a170bd1f69f711935c186a6dc0ab56dd05758e35"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "tar xzf JSON-4.10.tar.gz\nexport PATH=\"/pkg/deps/perl/usr/bin:/pkg/deps/make/usr/bin:$PATH\"\ncd JSON-4.10\nperl Makefile.PL PREFIX=/usr\nmake -j8\nmake test\n"
+install = "export PATH=\"/pkg/deps/perl/usr/bin:/pkg/deps/make/usr/bin:$PATH\"\nmake -C JSON-4.10 DESTDIR=\"$PKGDIR\" install\nDEST=\"$(pwd)/.ppstage\"\nmkdir -p \"$DEST\"\nJDIR=$(dirname \"$(find \"$PKGDIR/usr\" -name JSON.pm | head -1)\")\ncp -a \"$JDIR/JSON.pm\" \"$JDIR/JSON\" \"$DEST/\"\nrm -rf \"$PKGDIR/usr\"\nmkdir -p \"$PKGDIR/usr/share/perl5\"\ncp -a \"$DEST/.\" \"$PKGDIR/usr/share/perl5/\"\n"

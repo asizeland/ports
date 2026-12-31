@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar/../"
+regex = 'umu\-launcher\-([0-9]+\.[0-9]+(?:\.[0-9]+)*)\-zipapp\.tar'
+stable_regex = '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+url_template = "https://github.com/Open-Wine-Components/umu-launcher/releases/download/{version}/umu-launcher-{version}-zipapp.tar"
