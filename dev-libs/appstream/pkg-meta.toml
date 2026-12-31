@@ -1,0 +1,20 @@
+name = "appstream"
+version = "1.2.4"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "glib", "curl", "libxml2", "libfyaml", "libxmlb", "zstd"]
+runtime = ["glibc", "glib", "curl", "libxml2", "libfyaml", "libxmlb", "zstd"]
+build = ["curl", "gettext", "glib", "glibc", "gperf", "itstool", "libfyaml", "libxml2", "libxmlb", "meson", "ninja", "pkgconf", "python-libxml2", "python3", "shared-mime-info", "zlib", "zstd"]
+
+[[source]]
+url = "https://github.com/ximion/appstream/archive/refs/tags/v1.2.4.tar.gz"
+sha256 = "c29d7f1985082ce1726b6b52e57197e49a4b194dff6afe54e191596d3ed66442"
+filename = "appstream-1.2.4.tar.gz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\ntar xzf appstream-1.2.4.tar.gz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:$PATH\"\nSRCDIR_AS=$(ls -d appstream-* | grep -v -- '-build' | head -1)\nmkdir -p \"$SCRATCH/itstool-wrap\"\ncat > \"$SCRATCH/itstool-wrap/itstool\" <<'ITWEOF'\n#!/bin/sh\nexport PYTHONPATH=\"$(for d in /pkg/deps/*/usr/lib/python3*/site-packages; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)${PYTHONPATH:-}\"\nexport LD_LIBRARY_PATH=\"$(for d in /pkg/deps/*/usr/lib; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)${LD_LIBRARY_PATH:-}\"\nexec /pkg/deps/python3/usr/bin/python3 /pkg/deps/itstool/usr/bin/itstool \"$@\"\nITWEOF\nchmod 755 \"$SCRATCH/itstool-wrap/itstool\"\nexport PATH=\"$SCRATCH/itstool-wrap:$PATH\"\nexport PYTHONPATH=\"$(for d in /pkg/deps/*/usr/lib/python3*/site-packages; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)${PYTHONPATH:-}\"\nrm -rf as-build\nmeson setup --wrap-mode=nofallback \"$SRCDIR_AS\" as-build \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Dstemming=false \\\n    -Dsystemd=false \\\n    -Dvapi=false \\\n    -Dqt=false \\\n    -Dcompose=false \\\n    -Dbash-completion=false \\\n    -Dapt-support=false \\\n    -Dgir=false \\\n    -Dtools=false \\\n    -Dzstd-support=true \\\n    -Dblake3-support=false \\\n    -Ddisplay-detection=none \\\n    -Ddocs=false \\\n    -Dapidocs=false \\\n    -Dinstall-docs=false \\\n    -Dman=false \\\n    -Dmaintainer=false \\\n    -Dstatic-analysis=false\nninja -C as-build -j8\nmkdir -p \"$SCRATCH/xdgdata/mime\"\ncp -a /pkg/deps/shared-mime-info/usr/share/mime/packages \"$SCRATCH/xdgdata/mime/\"\nLD_LIBRARY_PATH=\"/pkg/deps/glib/usr/lib:/pkg/deps/libxml2/usr/lib:/pkg/deps/pcre2/usr/lib:${LD_LIBRARY_PATH:-}\" /pkg/deps/shared-mime-info/usr/bin/update-mime-database \"$SCRATCH/xdgdata/mime\"\n\nmkdir -p \"$SCRATCH/loctmp\" \"$SCRATCH/charmap\"\n/pkg/deps/python3/usr/bin/python3 -c \"import gzip; open('$SCRATCH/charmap/UTF-8','wb').write(gzip.open('/pkg/deps/glibc/usr/share/i18n/charmaps/UTF-8.gz','rb').read())\"\nexport I18NPATH=/pkg/deps/glibc/usr/share/i18n\nexport LOCPATH=\"$SCRATCH/loctmp\"\n/pkg/deps/glibc/usr/bin/localedef --no-archive -i /pkg/deps/glibc/usr/share/i18n/locales/C -f \"$SCRATCH/charmap/UTF-8\" \"$SCRATCH/loctmp/C.utf8\"\nexport PYTHONWARNINGS=ignore::SyntaxWarning\nexport XDG_DATA_DIRS=\"$SCRATCH/xdgdata\"\nexport LC_ALL=C.UTF-8 LANG=C.UTF-8\n\nNLD=\"\"\nOLDIFS=\"$IFS\"\nIFS=\":\"\nfor d in ${LD_LIBRARY_PATH:-}; do\n    case \"$d\" in */ncurses/*) ;; *) NLD=\"${NLD:+$NLD:}$d\" ;; esac\ndone\nIFS=\"$OLDIFS\"\nexport LD_LIBRARY_PATH=\"$NLD\"\nif meson test -C as-build --print-errorlogs --timeout-multiplier 2 > \"$SCRATCH/as-test.log\" 2>&1; then\n    echo \"APPSTREAM meson test PASSED\"\n    tail -15 \"$SCRATCH/as-test.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/as-test.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C as-build install\n"
