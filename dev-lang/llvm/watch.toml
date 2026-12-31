@@ -1,4 +1,0 @@
-type = "release-regex"
-url = "https://github.com/llvm/llvm-project/releases"
-regex = 'llvm-project-([0-9]+\.[0-9]+\.[0-9]+)\.src\.tar\.xz'
-url_template = "https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz"
