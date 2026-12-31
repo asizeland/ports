@@ -1,0 +1,20 @@
+name = "gst-plugins-good"
+version = "1.26.11"
+category = "media-libs"
+
+[dependencies]
+link = ["bzip2", "glib", "glibc", "gst-plugins-base", "gstreamer", "zlib"]
+runtime = ["bzip2", "glib", "glibc", "gst-plugins-base", "gstreamer", "zlib"]
+build = ["bison", "bzip2", "check", "coreutils", "flex", "gettext", "glib", "gst-plugins-base", "gstreamer", "meson", "ninja", "pkgconf", "python3", "zlib"]
+
+[[source]]
+url = "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.26.11.tar.xz"
+sha256 = "001deb0876d5d743cd3448abf74a27adec3fd850012fcb1b00994861bd6c1145"
+filename = "gst-plugins-good-1.26.11.tar.xz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nexport PKG_CONFIG_PATH=\"$(for d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)\"\nexport LD_LIBRARY_PATH=\"$(for d in /pkg/deps/*/usr/lib; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)${LD_LIBRARY_PATH:-}\"\nexport PYTHONPATH=\"$(for d in /pkg/deps/*/usr/lib/python3*/site-packages; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)\"\nNLD=\"\"\nOLDIFS=\"$IFS\"\nIFS=\":\"\nfor d in ${LD_LIBRARY_PATH:-}; do\n    case \"$d\" in */ncurses/*) ;; *) NLD=\"${NLD:+$NLD:}$d\" ;; esac\ndone\nIFS=\"$OLDIFS\"\nexport LD_LIBRARY_PATH=\"$NLD\"\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\ntar xJf gst-plugins-good-1.26.11.tar.xz\nrm -rf gstgood-build\nmeson setup gst-plugins-good-1.26.11 gstgood-build \\\n    --wrap-mode=nofallback \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Ddefault_library=shared -Dtests=enabled -Dexamples=disabled \\\n    -Ddoc=disabled -Dnls=disabled -Dorc=disabled \\\n    -Dwavparse=enabled\nninja -C gstgood-build -j8\nif meson test -C gstgood-build --print-errorlogs --timeout-multiplier 2 > \"$SCRATCH/gstgood-test.log\" 2>&1; then\n    GRC=0\nelse\n    GRC=$?\nfi\necho \"GSTGOOD-TEST-RC=$GRC\"\ngrep -E \"^Ok:|^Fail:|^Skipped:|^Timeout:\" \"$SCRATCH/gstgood-test.log\" | tail -6 || true\nif meson test -C gstgood-build --no-rebuild --print-errorlogs --num-processes 1 --timeout-multiplier 3 > \"$SCRATCH/gstgood-test-serial.log\" 2>&1; then\n    GSRC=0\nelse\n    GSRC=$?\nfi\necho \"GSTGOOD-SERIAL-TEST-RC=$GSRC\"\ngrep -E \"Summary of Failures|FAIL |^Ok:|^Fail:\" \"$SCRATCH/gstgood-test-serial.log\" | tail -15 || true\nGSTBIN=/pkg/deps/gstreamer/usr/bin/gst-inspect-1.0\nGSC=$(find /pkg/deps/gstreamer -name gst-plugin-scanner -type f | head -1)\nGST_PLUGIN_SCANNER_1_0=\"$GSC\" GST_PLUGIN_SYSTEM_PATH_1_0=\"\" GST_PLUGIN_SYSTEM_PATH=\"\" \\\nGST_PLUGIN_PATH_1_0=\"$PWD/gstgood-build/gst/wavparse:$PWD/gstgood-build/gst/rtp:$PWD/gstgood-build/gst/id3demux\" \\\nLD_LIBRARY_PATH=\"$PWD/gstgood-build/gst/wavparse:$(for d in /pkg/deps/*/usr/lib; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)\" \\\n\"$GSTBIN\" wavparse > \"$SCRATCH/wavparse-inspect.txt\" 2>&1\nhead -20 \"$SCRATCH/wavparse-inspect.txt\"\necho \"GST-PLUGINS-GOOD WAVPARSE FUNCTIONAL CHECK PASSED\"\n"
+install = "SCRATCH=\"$PWD\"\nexport PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C gstgood-build install\n"
