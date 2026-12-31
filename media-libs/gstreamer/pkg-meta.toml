@@ -1,0 +1,19 @@
+name = "gstreamer"
+version = "1.26.11"
+category = "media-libs"
+
+[dependencies]
+link = ["glibc", "glib", "zlib"]
+runtime = ["glibc", "glib", "zlib"]
+build = ["meson", "ninja", "python3", "pkgconf", "glib", "bison", "flex", "gettext", "zlib"]
+
+[[source]]
+url = "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.26.11.tar.xz"
+sha256 = "2e0bd192d0438ea606a6f76a95c8e16542167656ffec2c2bc3aaf6ee0837fbf6"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\ntar xJf gstreamer-1.26.11.tar.xz\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nmeson setup gstreamer-1.26.11 gst-build \\\n    --wrap-mode=nofallback \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Ddefault_library=shared -Dtests=enabled -Dexamples=disabled \\\n    -Dbenchmarks=disabled -Ddoc=disabled -Dintrospection=disabled \\\n    -Dnls=disabled -Dbash-completion=disabled -Dcheck=enabled \\\n    -Dptp-helper=disabled -Dlibunwind=disabled -Dlibdw=disabled \\\n    -Dextra-checks=disabled -Dtools=enabled -Dtracer_hooks=false\nninja -C gst-build\n\nif meson test -C gst-build --print-errorlogs --timeout-multiplier 3 --exclude=gstreamer:elements_dataurisrc --exclude=elements_dataurisrc > \"$SCRATCH/gst-test.log\" 2>&1; then echo \"GSTREAMER meson test PASSED (elements_dataurisrc run separately in root bwrap)\"; else rc=$?; tail -180 \"$SCRATCH/gst-test.log\"; exit $rc; fi\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C gst-build install\n"

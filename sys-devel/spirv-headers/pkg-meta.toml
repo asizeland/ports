@@ -1,0 +1,18 @@
+name = "spirv-headers"
+version = "1.4.370.0"
+category = "sys-devel"
+
+[dependencies]
+build = ["cmake", "make"]
+
+[[source]]
+url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+filename = "SPIRV-Headers-vulkan-sdk-1.4.370.0.tar.gz"
+sha256 = "81774784df75dbb93a5eb0561e66e90f656bf412f5ddd232cce7360e13fe0263"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "tar xzf SPIRV-Headers-vulkan-sdk-1.4.370.0.tar.gz\nexport PATH=\"/pkg/deps/cmake/usr/bin:/pkg/deps/make/usr/bin:$PATH\"\ncmake -S SPIRV-Headers-vulkan-sdk-1.4.370.0 -B sh-build     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr     -DSPIRV_HEADERS_ENABLE_TESTS=ON -DSPIRV_HEADERS_ENABLE_INSTALL=ON\ncmake --build sh-build --parallel 4\nctest --test-dir sh-build --output-on-failure\n"
+install = "export PATH=\"/pkg/deps/cmake/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" cmake --install sh-build\n"
