@@ -1,0 +1,20 @@
+name = "attr"
+version = "2.5.2"
+category = "sys-libs"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make", "glibc", "gettext", "coreutils"]
+
+[[source]]
+url = "https://deb.debian.org/debian/pool/main/a/attr/attr_2.5.2.orig.tar.xz"
+sha256 = "f2e97b0ab7ce293681ab701915766190d607a1dba7fae8a718138150b700a70b"
+filename = "attr_2.5.2.orig.tar.xz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "export PATH=\"/pkg/deps/make/usr/bin:/pkg/deps/coreutils/usr/bin:/pkg/deps/gettext/usr/bin:$PATH\"\nfor d in /pkg/deps/*/usr/bin; do\n    [ -d \"$d\" ] && PATH=\"$PATH:$d\"\ndone\nexport PATH\ntar xJf attr_2.5.2.orig.tar.xz\ncd attr-2.5.2\n./configure --prefix=/usr --libdir=/usr/lib --disable-static\nmake -j8\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\nNLD=\"\"\nOLDIFS=\"$IFS\"\nIFS=\":\"\nfor d in ${LD_LIBRARY_PATH:-}; do\n    case \"$d\" in */ncurses/*) ;; *) NLD=\"${NLD:+$NLD:}$d\" ;; esac\ndone\nIFS=\"$OLDIFS\"\nexport LD_LIBRARY_PATH=\"$NLD\"\nrm -f test/*.log test/*.trs test/test-suite.log test-suite.log\nif make check > \"$PWD/attr-check.log\" 2>&1; then\n    echo \"ATTR make check PASSED\"\n    tail -20 \"$PWD/attr-check.log\"\nelse\n    rc=$?\n    tail -80 \"$PWD/attr-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C attr-2.5.2 DESTDIR=\"$PKGDIR\" install\nrm -f \"$PKGDIR\"/usr/lib/*.la\n"
