@@ -186,6 +186,25 @@ error.
 | dev-python/pytest, iniconfig, pluggy, pygments, sortedcontainers, hypothesis, cbor2, pyzstd | Python test/serialization stack | wheel / setup.py | live pytest + hypothesis property test passes (2 passed); cbor2 and pyzstd upstream suites pass plus roundtrips verified |
 | games-misc/umu-launcher | umu/Proton launcher | zipapp repack | official umu-launcher zipapp; umu-run --version and --help verified |
 | x11-apps/xgamma | X11 gamma client | autotools | links X11/Xxf86vm and queries VidMode cleanly; Xvfb lacks XFree86-VidModeExtension so live gamma set needs real Xorg |
+| dev-libs/libarchive | C library | cmake + ninja (custom) | 3.8.12; zlib/bzip2/xz/zstd; ctest exit 0 (serial) |
+| dev-libs/libassuan, dev-libs/gpgme | crypto libs | autotools | gpgme 1.24.4 and libassuan 3.0.2; gpgme GPG/assuan protocol; gpgme non-gpg-engine make check passed (gpg CLI tests disabled, gpg not packaged); libassuan 4/4 passed |
+| dev-libs/libfyaml, dev-libs/libxmlb | data libs | autotools / meson | libfyaml 0.9.6 (make check 535/535 pass), libxmlb 0.3.30 (meson 1/1 pass) |
+| dev-libs/python-libxml2 | Python bindings | custom autotools subset | builds libxml2 2.14.6 python/ bindings without changing core libxml2; python/tests check passed |
+| app-text/docbook-xml, app-text/itstool | XML DTDs + ITS translator | data copy / Python | DocBook 4.5 OASIS DTDs + XML catalog; itstool 2.0.7 64/64 upstream tests pass |
+| dev-lang/vala | Vala compiler | autotools | 0.56.19, `--disable-valadoc`; full `make -j4 -k check` exit 0 (compiler, girwriter, vapigen, gtktemplate, and dbus-run-session suites) |
+| dev-libs/libpcap, dev-libs/libseccomp | syscall/packet libs | cmake / autotools | libpcap 1.10.6 (BPF filter C smoke pass), libseccomp 2.6.2 (`make check` pass) |
+| sys-apps/which, sys-libs/attr, app-arch/cpio, dev-libs/check | small tools / test lib | autotools | attr 2.5.2 (`make check` 1 pass + root-only skip), cpio 2.15 (17/17 tests pass), check 0.15.2 (9/9 self-tests pass); GNU which 2.25 `make check` defines no tests and `which sh` smoke passes |
+| media-libs/libogg, libvorbis | audio codec libs | autotools | 1.3.6 / 1.3.7; `make -j1 check` exit 0; ogg/vorbis enabled in gst-plugins-base |
+| media-libs/gst-plugins-good | GStreamer good plugins | meson | 1.26.11; `wavparse` plugin load verified (`gst-inspect-1.0` and XDP configure check); 93/95 meson suites pass (2 upstream failures documented below) |
+| dev-libs/libostree | OSTree client repo library + `ostree` CLI | autotools | 2026.8 with gpgme enabled (`gpgme` feature); offline init/commit/fsck/checkout/refs smoke gate passes; `make -k check` totals documented below |
+| dev-libs/appstream | AppStream library | meson | 1.2.4; meson tests 8/8 suites pass (`itstool` + shared-mime-info database generated in build dir) |
+| dev-libs/libgeoclue, dev-libs/gio-unix-gir | GeoClue client lib + GioUnix typelib | meson / g-ir-scanner | libgeoclue 2.8.2 client-only (`enable-backend=false`); gio-unix-gir 2.84.4 GIR/typelib scanned from glib headers and pygobject-load verified |
+| sys-apps/flatpak, net-libs/xdg-dbus-proxy | sandboxed app manager | meson | flatpak 1.18.6 and xdg-dbus-proxy 0.1.9 (`xdg-dbus-proxy` meson 1/1 pass, 5 subtests); flatpak `-Dtests=false` (`pkcheck`/`socat` absent) — offline functional flow all pass |
+| dev-libs/umockdev | udev/mock + preload lib | meson | 0.21.0; all 7 meson test suites pass (C, Python, Vala, record/run/preload); typelib + `libumockdev-preload.so` used by XDP suites |
+| dev-python/pyparsing, dev-python/jinja2, dev-python/railroad-diagrams | pure-Python deps | custom site-packages | pyparsing 3.3.4 full suite (2360 pass, 27 skip, 2982 subtests pass), jinja2 3.1.6 full suite with trio (909 pass), railroad-diagrams 3.0.1 render check |
+| dev-python/{attrs,sniffio,outcome,trio} | pure-Python wheels | wheel unpack | pinned PyPI wheels; upstream wheels ship no tests — import/API smoke checks run (`trio.run` async smoke); outcome version `1.3.0` for upstream `1.3.0.post0` |
+| dev-libs/lib32-llvm, media-libs/lib32-lavapipe | 32-bit static LLVM + 32-bit Vulkan ICD | CMake static / meson cross | LLVM 19.1.7 static `.a` + headers; Mesa 24.3.4 32-bit `libvulkan_lvp.so` + `lvp_icd.i686.json`; 32-bit llvmpipe device creation and queue submit verified under default and explicit ICD paths, coexisting with 64-bit lavapipe |
+| net-libs/xdg-desktop-portal | portal frontend | meson | `-Dtests=enabled` with umockdev, python-dbusmock, gudev, libgeoclue, GStreamer wavparse, GioUnix typelib; 3 C unit binaries exit 0, pytest 426 pass / 8 fail / 38 skip (details below) |
 
 The **chrootable set** (bash through xz above): with
 them installed, the root can be chrooted into (`arch-chroot`-style,
@@ -214,6 +233,30 @@ clients without mounting a device. Mesa uses its softpipe renderer. These tests
 validate recipes, activation, caches, compiler, services, and client libraries;
 they do not prove physical display/GPU operation, active-session authorization,
 screen unlocking, suspend, or removable-media mounting.
+
+
+## Verification evidence and known limits (Flatpak / umockdev / 32-bit Vulkan / XDP)
+
+All builds ran offline in `pkg`'s `bwrap --unshare-net` sandbox and passed `pkg`'s ELF `DT_NEEDED` scanner gate before activation into the isolated test root (`/tmp/nano-e2e/root`).
+
+### XDP test fixtures (`pytest-dbusmock` clarification)
+
+`pytest-dbusmock` does not exist on PyPI or upstream under that name. XDP's own `tests/conftest.py` provides pytest fixtures using `python-dbusmock` (packaged), `dbus-python`, `pygobject`, and `umockdev` (`UMockdev-1.0.typelib` plus `LD_PRELOAD=libumockdev-preload.so`, which `conftest.py` re-execs pytest with). That full stack is what ran below.
+
+### Upstream test suite results
+
+- `xdg-desktop-portal` (`-Dtests=enabled` recipe): 3/3 C unit test binaries exit `0` (`test-permission-db`, `test-xdp-utils`, `test-xdp-method-info`). Across the 24 pytest files: **426 passed, 8 failed, 38 skipped** (20 files exit `0`, 2 files exit `77` with 1 module-level skip each). `test_location.py` (12 passed, using dbusmock GeoClue) and `test_usb.py` (34 passed, using `UMockdev.Testbed`) pass completely. The 8 remaining failures are 2 `test_dynamiclauncher.py` cases and 6 `test_notification.py` icon bytes/fd cases, all failing on `Failed to load image: Unrecognized image file format`: test icons are SVG and there is no SVG pixbuf loader (`librsvg`) in ports (PNG decoding is built into `gdk-pixbuf` and works). Validators were run with upstream's `XDP_VALIDATE_ICON_INSECURE=1`/`XDP_VALIDATE_SOUND_INSECURE=1` override because nested `bwrap --sandbox` cannot run inside the build sandbox; non-sandbox PNG icon validation returns valid `[Icon Validator]` metadata (`rc=0`). Module skips: `test_documents.py` (`No fuse support` Python fuse binding missing) and `test_document_fuse.py` (upstream skips for a known race condition; fuse binding also absent). Other skips are per-test upstream `skipif`/feature conditions. The recipe runs the full suite on every build and logs exact `XDPTEST` result lines; it installs the package and records failures here rather than hiding them.
+- `umockdev` 0.21.0: all **7/7** meson suites pass (`Ok: 7`, `Fail: 0` — C API, record, run, static code, Python and Vala tests, including valgrind-failure wrapper checks). Optional `gphoto2` and `lsusb` subtests self-skip inside their suites because those external tools are not packaged.
+- `appstream` 1.2.4: meson **8/8** suites pass (`as-test_pool` needed `shared-mime-info` cache generated in build dir so GIO detects `application/gzip` for `.xml.gz` files, and a `localedef`-built `C.UTF-8` with `LOCPATH`).
+- `itstool` 2.0.7: **64/64** tests pass (`Ran 64 tests`, `OK`), using local `docbook-xml` 4.5 DTD/catalog offline (no remote DTD fetch).
+- `libostree` 2026.8: strict offline functional gate (`ostree init` → `commit` → `fsck` → `checkout` → `refs` verification) passes. `make -j8 -k check` runs to completion and reported **534 total: 378 pass, 32 skip, 1 fail, 123 errors**. Dominant cause: release tarball `libostree-2026.8.tar.xz` omits `tests/webserver.py`, and HTTP-pull tests cannot reach loopback servers under `--unshare-net` with `lo` down; remaining `make check` errors/failure are reported here rather than suppressed. GPGME support is enabled (`ostree --version` lists `gpgme`); `gpg` CLI itself is not packaged so `gpg` binary tests self-skip or lack a signer.
+- `flatpak` 1.18.6: upstream `-Dtests` requires `pkcheck` (polkit) and `socat`, neither in ports, so recipe uses `-Dtests=false` and we ran an offline functional test suite outside the sandbox instead: **all steps pass (`fails=0`)**. Verified `flatpak --version` (1.18.6), runtime and app `build-export`, `build-update-repo`, `build-bundle`, local `remote-add --user`/`remote-ls`, remote install of runtime and app, `flatpak info`, uninstall roundtrip, and `.flatpak` bundle install + uninstall roundtrip. Sandboxed `flatpak run` succeeded (`rc=0`, output `hello-from-flatpak-app`) **after both remote install and bundle install**. Test repos were unsigned with `--no-gpg-verify`.
+- `gst-plugins-good` 1.26.11: **93/95** meson test suites pass in both default parallel and serial (`--num-processes 1`) runs; `elements_rtp_payloading` passes after enabling vorbis in `gst-plugins-base`. Two suites fail in both modes: `elements_id3demux` (`test_wcop` expects `GST_TAG_LICENSE_URI` = `"license-uri"`, while `libgsttag` maps `WCOP` to `"copyright-uri"`) and `elements_flvmux` (`test_video_caps_late` 20s timeout). `wavparse` load verified via `gst-inspect-1.0 wavparse` and XDP's `gst-inspect-1.0 wavparse --exists`.
+- `gpgme` 1.24.4: non-GPG-engine `make check` passed; GPG/GPgsm/G13/gpgconf engine tests explicitly disabled because `gnupg` (`gpg` CLI) is not in ports. `libassuan` 4/4, `libfyaml` 535/535, `libxmlb` 1/1, `check` 9/9, `cpio` 17/17, `attr` 1 pass + 1 root-only skip, `xdg-dbus-proxy` 1/1 (5 subtests) all pass.
+- `jinja2` 3.1.6 full upstream pytest suite passes with `trio` (**909 passed**, no exclusions); `pyparsing` 3.3.4 full unfiltered suite passes with `railroad-diagrams` and `jinja2` (**2360 passed, 27 skipped, 2982 subtests passed**).
+- `libarchive` 3.8.12 (`ctest` serial exit 0), `libogg` 1.3.6 and `libvorbis` 1.3.7 (`make check` exit 0, serial check for vorbis to avoid upstream parallel `test/` target race), `python-libxml2` 2.14.6 (`python/tests` check exit 0), `vala` 0.56.19 (`make -j4 -k check` exit 0): build-gated on exit status 0; summary count lines were not retained in printed log tails for these four, so only exit status is claimed. `which` 2.25 defines no `make check` tests (exit 0); `which sh` verified to return `/bin/sh` (`rc=0`). `libgeoclue` 2.8.2 meson has `No tests defined`; C ABI `gclue_simple_get_type()` check passes and XDP's `test_location.py` (12 tests against dbusmock GeoClue) passes.
+- `attrs`, `sniffio`, `outcome`, `trio`: packaged from pinned pure-Python PyPI wheels which do not contain upstream test suites; only the documented import/API functional smoke checks were run and passed (`trio.run` async coroutine for trio, `outcome.Value` unwrap for outcome, `attr.s` class for attrs, import for sniffio). Full upstream test suites for these four were **not** run. `lib32-llvm` builds static 32-bit LLVM archives and headers only (LLVM unit tests/tools not built).
+- 32-bit Vulkan functional verification (C client linked `-m32` against 32-bit `libvulkan`): `vkCreateInstance`, `llvmpipe` physical device discovery (`llvmpipe (LLVM 19.1.7, 256 bits)`), `vkCreateDevice`, command submission and `vkQueueWaitIdle` all pass with default loader discovery **and** with explicit `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.i686.json`. 64-bit `vulkaninfo --summary` (`rc=0`, `llvmpipe`) runs with both 32-bit and 64-bit manifests installed side by side (loader 1.4.370 arch-filters manifests when host `XDG_DATA_DIRS` does not override default `/usr/share` search paths).
 
 ## Testing one recipe directly
 
@@ -303,10 +346,14 @@ filename_template = "..."             # optional staged-distfile name
 ```
 
 Keep `stable_regex` anchored (`^...$`) so release candidates, nightly
-tags, and non-version tags are excluded. Three recipes intentionally
+tags, and non-version tags are excluded. Most recipes carry a watch policy. A few intentionally
 have **no** watch.toml: `sqlite` (its archive URL uses a concatenated
 version form — 3.45.3 → 3450300 — that a regex poll can't map back
 without a transform hook), `discord` (the vendor deletes old tarballs
 and publishes no version listing; the pin there is expiry-prone by
 nature and must be bumped by hand), and `openssh` (portable releases
-use a `10.6p2` suffix that is not a valid Yakimo `Version`).
+use a `10.6p2` suffix that is not a valid Yakimo `Version`). This work adds
+`docbook-xml` (static OASIS 4.5 zip with no version-listing page),
+`gio-unix-gir` (generated locally from `glib` headers; version follows the
+`glib` pin), and `outcome` (upstream `1.3.0.post0` maps to Yakimo version
+`1.3.0` because `.post0` is rejected by the version parser).

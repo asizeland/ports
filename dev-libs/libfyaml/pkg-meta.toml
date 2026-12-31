@@ -1,0 +1,20 @@
+name = "libfyaml"
+version = "0.9.6"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make", "pkgconf"]
+
+[[source]]
+url = "https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz"
+filename = "libfyaml-0.9.6.tar.gz"
+sha256 = "a59cc3331e2eb903ec36933ad52a45888041cac31e44f553a00511131242c483"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "for d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nSCRATCH=\"$PWD\"\ntar xzf libfyaml-0.9.6.tar.gz\ncd libfyaml-0.9.6\n./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-network\nmake -j8\nif make -j4 check > \"$SCRATCH/fyaml-check.log\" 2>&1; then\n    echo \"LIBFYAML make check PASSED\"\n    tail -25 \"$SCRATCH/fyaml-check.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/fyaml-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C libfyaml-0.9.6 DESTDIR=\"$PKGDIR\" install\nrm -f \"$PKGDIR\"/usr/lib/*.la\n"

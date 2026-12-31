@@ -1,0 +1,20 @@
+name = "libpcap"
+version = "1.10.6"
+category = "net-libs"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make", "pkgconf", "gcc", "python3"]
+
+[[source]]
+url = "https://www.tcpdump.org/release/libpcap-1.10.6.tar.gz"
+filename = "libpcap-1.10.6.tar.gz"
+sha256 = "872dd11337fe1ab02ad9d4fee047c9da244d695c6ddf34e2ebb733efd4ed8aa9"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\ntar xzf libpcap-1.10.6.tar.gz\ncd libpcap-1.10.6\n./configure --prefix=/usr --libdir=/usr/lib --without-libnl --disable-bluetooth --disable-dbus --disable-usb CFLAGS=\"-O2\"\nmake -j8\ncd \"$SCRATCH\"\nmkdir -p \"$SCRATCH/pcap-test-lib\"\nln -sf \"$(find \"$SCRATCH/libpcap-1.10.6\" -name 'libpcap.so.1.10.6' -type f | head -1)\" \"$SCRATCH/pcap-test-lib/libpcap.so.1\"\necho I2luY2x1ZGUgPHBjYXAvcGNhcC5oPgojaW5jbHVkZSA8c3RkaW8uaD4KI2luY2x1ZGUgPHN0cmluZy5oPgppbnQgbWFpbih2b2lkKSB7CiAgICBwY2FwX3QgKnAgPSBwY2FwX29wZW5fZGVhZChETFRfRU4xME1CLCA2NTUzNSk7CiAgICBpZiAoIXApIHJldHVybiAxOwogICAgc3RydWN0IGJwZl9wcm9ncmFtIHByb2c7CiAgICBpZiAocGNhcF9jb21waWxlKHAsICZwcm9nLCAidGNwIHBvcnQgODAiLCAxLCBQQ0FQX05FVE1BU0tfVU5LTk9XTikgIT0gMCkgewogICAgICAgIGZwcmludGYoc3RkZXJyLCAiY29tcGlsZSBlcnI6ICVzXG4iLCBwY2FwX2dldGVycihwKSk7CiAgICAgICAgcmV0dXJuIDI7CiAgICB9CiAgICB1bnNpZ25lZCBjaGFyIHBrdFs2NF07IG1lbXNldChwa3QsIDAsIHNpemVvZihwa3QpKTsKICAgIHBrdFsxMl0gPSAweDA4OyBwa3RbMTNdID0gMHgwMDsgcGt0WzE0XSA9IDB4NDU7IHBrdFsyM10gPSA2OyBwa3RbMzddID0gODA7CiAgICBzdHJ1Y3QgcGNhcF9wa3RoZHIgaDsgaC5sZW4gPSBzaXplb2YocGt0KTsgaC5jYXBsZW4gPSBzaXplb2YocGt0KTsKICAgIGludCBtMSA9IHBjYXBfb2ZmbGluZV9maWx0ZXIoJnByb2csICZoLCBwa3QpOwogICAgcGt0WzM3XSA9IDgxOwogICAgaW50IG0yID0gcGNhcF9vZmZsaW5lX2ZpbHRlcigmcHJvZywgJmgsIHBrdCk7CiAgICBwcmludGYoImxpYnBjYXAgQlBGIGZpbHRlciBtYXRjaD0lZCBub21hdGNoPSVkXG4iLCBtMSwgbTIpOwogICAgcGNhcF9mcmVlY29kZSgmcHJvZyk7IHBjYXBfY2xvc2UocCk7CiAgICByZXR1cm4gKG0xID4gMCAmJiBtMiA9PSAwKSA/IDAgOiAzOwp9Cg== | /pkg/deps/python3/usr/bin/python3 -c \"import sys,base64;open('/tmp/pcap_bpf_test.c','wb').write(base64.b64decode(sys.stdin.read()))\"\ngcc -O2 /tmp/pcap_bpf_test.c -I\"$SCRATCH/libpcap-1.10.6\" \"$SCRATCH/pcap-test-lib/libpcap.so.1\" -o \"$SCRATCH/pcap_bpf_test\"\nLD_LIBRARY_PATH=\"$SCRATCH/pcap-test-lib\" \"$SCRATCH/pcap_bpf_test\"\necho \"LIBPCAP functional BPF filter test PASSED\"\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C libpcap-1.10.6 DESTDIR=\"$PKGDIR\" install\nrm -f \"$PKGDIR\"/usr/lib/libpcap.a\n"

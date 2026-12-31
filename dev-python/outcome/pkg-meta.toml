@@ -1,0 +1,19 @@
+name = "outcome"
+version = "1.3.0"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3", "attrs"]
+build = ["python3", "attrs"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/55/8b/5ab7257531a5d830fc8000c476e63c935488d74609b50f9384a643ec0a62/outcome-1.3.0.post0-py2.py3-none-any.whl"
+sha256 = "e771c5ce06d1415e356078d3bdd68523f284b4ce5419828922b6871e65eda82b"
+filename = "outcome-1.3.0.post0-py2.py3-none-any.whl"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPYP=\"$(for d in /pkg/deps/*/usr/lib/python3*/site-packages; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)\"\nWHL=$(ls *.whl)\nPYVER=$(/pkg/deps/python3/usr/bin/python3 -c \"import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')\")\nmkdir -p \"$SCRATCH/stage\"\n/pkg/deps/python3/usr/bin/python3 -m zipfile -e \"$WHL\" \"$SCRATCH/stage\"\nexport PYTHONPATH=\"$SCRATCH/stage:$PYP\"\n/pkg/deps/python3/usr/bin/python3 - <<'PYCK'\nimport outcome\nv = outcome.Value(42)\nassert v.unwrap() == 42\nprint(\"outcome import and Value check OK\")\nPYCK\n"
+install = "SCRATCH=\"$PWD\"\nPYVER=$(/pkg/deps/python3/usr/bin/python3 -c \"import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')\")\nSITE=\"$PKGDIR/usr/lib/python$PYVER/site-packages\"\nmkdir -p \"$SITE\"\ncp -a \"$SCRATCH/stage/.\" \"$SITE/\"\n"

@@ -1,0 +1,20 @@
+name = "libgeoclue"
+version = "2.8.2"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "glib"]
+runtime = ["glibc", "glib"]
+build = ["meson", "ninja", "python3", "pkgconf", "glib", "gettext", "coreutils"]
+
+[[source]]
+url = "https://gitlab.freedesktop.org/geoclue/geoclue/-/archive/2.8.2/geoclue-2.8.2.tar.gz"
+sha256 = "d4d65933b704d4c8d4ca9747dc511b883e35099abe534c8560f2aab3017e4cd4"
+filename = "geoclue-2.8.2.tar.gz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nexport PATH=\"/pkg/deps/meson/usr/bin:/pkg/deps/ninja/usr/bin:/pkg/deps/python3/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nexport LD_LIBRARY_PATH=\"$(for d in /pkg/deps/*/usr/lib; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)${LD_LIBRARY_PATH:-}\"\nNLD=\"\"\nOLDIFS=\"$IFS\"\nIFS=\":\"\nfor d in ${LD_LIBRARY_PATH:-}; do\n    case \"$d\" in */ncurses/*) ;; *) NLD=\"${NLD:+$NLD:}$d\" ;; esac\ndone\nIFS=\"$OLDIFS\"\nexport LD_LIBRARY_PATH=\"$NLD\"\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\nmessagebus:x:1:1:messagebus:/nonexistent:/bin/false\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\nmessagebus:x:1:\\n\" > /etc/group\n\ntar xf geoclue-2.8.2.tar.gz\nrm -rf gc-build\nmeson setup geoclue-2.8.2 gc-build \\\n    --wrap-mode=nofallback \\\n    --prefix=/usr --libdir=/usr/lib --buildtype=release \\\n    -Ddefault_library=shared -Dlibgeoclue=true -Dintrospection=false -Dvapi=false \\\n    -Dgtk-doc=false -Denable-backend=false -Ddemo-agent=false \\\n    -Dwifi-source=false -D3g-source=false -Dcdma-source=false -Dmodem-gps-source=false \\\n    -Dnmea-source=false -Dstatic-source=false -Dip-source=false -Dcompass=false\nninja -C gc-build -j8\nif meson test -C gc-build --print-errorlogs > \"$SCRATCH/geoclue-meson-test.log\" 2>&1; then\n    echo \"GEOCLUE meson test exit 0\"\n    tail -10 \"$SCRATCH/geoclue-meson-test.log\"\nelse\n    rc=$?\n    echo \"GEOCLUE meson test rc=$rc\"\n    tail -30 \"$SCRATCH/geoclue-meson-test.log\"\n    exit $rc\nfi\n\n# strict C ABI smoke test via ctypes against built libgeoclue\nSO=$(find gc-build -name \"libgeoclue-2.so*\" -type f | head -1)\n[ -n \"$SO\" ] || { echo \"libgeoclue .so missing\"; exit 1; }\nSOABS=$(readlink -f \"$SO\")\nSO=\"$SOABS\" /pkg/deps/python3/usr/bin/python3 - <<'PYCK'\nimport ctypes, os\nlib = ctypes.CDLL(os.environ[\"SO\"])\nlib.gclue_simple_get_type.restype = ctypes.c_ulong\nt = lib.gclue_simple_get_type()\nassert t != 0\nprint(\"libgeoclue gclue_simple_get_type() returned GType:\", t)\nPYCK\necho \"LIBGEOCLUE CLIENT LIB BUILD AND ABI SMOKE PASSED\"\n"
+install = "export PATH=\"/pkg/deps/ninja/usr/bin:$PATH\"\nDESTDIR=\"$PKGDIR\" ninja -C gc-build install\nfind \"$PKGDIR\" -name \"libgeoclue-2.0.pc\"\n"

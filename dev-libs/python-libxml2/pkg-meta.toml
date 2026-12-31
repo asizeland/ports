@@ -1,0 +1,19 @@
+name = "python-libxml2"
+version = "2.14.6"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "libxml2", "zlib"]
+runtime = ["glibc", "libxml2", "zlib", "python3"]
+build = ["python3", "libxml2", "zlib", "make", "pkgconf"]
+
+[[source]]
+url = "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.6.tar.xz"
+sha256 = "7ce458a0affeb83f0b55f1f4f9e0e55735dbfc1a9de124ee86fb4a66b597203a"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nfor d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\ntar xf libxml2-2.14.6.tar.xz\nexport PATH=\"/pkg/deps/python3/usr/bin:/pkg/deps/make/usr/bin:/pkg/deps/pkgconf/usr/bin:$PATH\"\nexport LDFLAGS=\"-L/pkg/deps/libxml2/usr/lib ${LDFLAGS:-}\"\nexport LIBRARY_PATH=\"/pkg/deps/libxml2/usr/lib:${LIBRARY_PATH:-}\"\nLSRC=$(ls -d libxml2-*/ | head -1)\ncd \"$LSRC\"\n./configure --prefix=/usr --disable-static --enable-shared --with-zlib --without-lzma --without-debug --without-coverage \\\n    PYTHON_CFLAGS=\"-I/pkg/deps/python3/usr/include/python3.13\" \\\n    CPPFLAGS=\"$CPPFLAGS -I/pkg/deps/libxml2/usr/include/libxml2 -I/pkg/deps/libxml2/usr/include\"\nmake -j8\nmake -C python -j4\nif make -C python/tests -j4 check > \"$SCRATCH/py-libxml2-check.log\" 2>&1; then\n    echo \"PYTHON-LIBXML2 upstream tests PASSED\"\n    tail -20 \"$SCRATCH/py-libxml2-check.log\"\nelse\n    rc=$?\n    tail -100 \"$SCRATCH/py-libxml2-check.log\"\n    exit $rc\nfi\n"
+install = "LSRC=$(ls -d libxml2-*/ | head -1)\nPYVER=$(/pkg/deps/python3/usr/bin/python3 -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\nDEST=\"$PKGDIR/usr/lib/python3.$PYVER/site-packages\"\nmkdir -p \"$DEST\"\ncp \"$LSRC/python/libxml2.py\" \"$LSRC/python/drv_libxml2.py\" \"$DEST/\"\nMODSO=$(find \"$LSRC/python\" -name \"libxml2mod*.so\" -type f | head -1)\ncp \"$MODSO\" \"$DEST/libxml2mod.so\"\nchmod 755 \"$DEST/libxml2mod.so\"\n"

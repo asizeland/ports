@@ -1,0 +1,20 @@
+name = "check"
+version = "0.15.2"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make", "glibc", "coreutils"]
+
+[[source]]
+url = "https://github.com/libcheck/check/releases/download/0.15.2/check-0.15.2.tar.gz"
+sha256 = "a8de4e0bacfb4d76dd1c618ded263523b53b85d92a146d8835eb1a52932fa20a"
+filename = "check-0.15.2.tar.gz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "export PATH=\"/pkg/deps/make/usr/bin:/pkg/deps/coreutils/usr/bin:$PATH\"\nfor d in /pkg/deps/*/usr/bin; do\n    [ -d \"$d\" ] && PATH=\"$PATH:$d\"\ndone\nexport PATH\ntar xzf check-0.15.2.tar.gz\ncd check-0.15.2\n./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-subunit\nmake -j8\nif make -j4 check > \"$PWD/check-check.log\" 2>&1; then\n    echo \"CHECK make check PASSED\"\n    tail -25 \"$PWD/check-check.log\"\nelse\n    rc=$?\n    tail -100 \"$PWD/check-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C check-0.15.2 DESTDIR=\"$PKGDIR\" install\nrm -f \"$PKGDIR\"/usr/lib/*.la\n"

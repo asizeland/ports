@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://github.com/ostreedev/ostree/releases/download/v2026.8/"
+regex = 'libostree\-([0-9]+(?:\.[0-9]+)*)\.tar\.xz'
+stable_regex = '^[0-9]+(\.[0-9]+)*$'
+url_template = "https://github.com/ostreedev/ostree/releases/download/v{version}/libostree-{version}.tar.xz"

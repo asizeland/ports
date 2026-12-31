@@ -1,0 +1,20 @@
+name = "cpio"
+version = "2.15"
+category = "app-arch"
+
+[dependencies]
+link = ["glibc"]
+runtime = ["glibc"]
+build = ["make", "glibc", "gettext", "coreutils"]
+
+[[source]]
+url = "https://ftp.gnu.org/gnu/cpio/cpio-2.15.tar.bz2"
+sha256 = "937610b97c329a1ec9268553fb780037bcfff0dcffe9725ebc4fd9c1aa9075db"
+filename = "cpio-2.15.tar.bz2"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "for d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nexport PATH=\"/pkg/deps/make/usr/bin:/pkg/deps/coreutils/usr/bin:/pkg/deps/gettext/usr/bin:$PATH\"\nmkdir -p /etc\nprintf \"root:x:0:0:root:/root:/bin/sh\\nnobody:x:65534:65534:unpriv:/tmp:/bin/sh\\n\" > /etc/passwd\nprintf \"root:x:0:\\nnobody:x:65534:\\n\" > /etc/group\nNLD=\"\"\nOLDIFS=\"$IFS\"\nIFS=\":\"\nfor d in ${LD_LIBRARY_PATH:-}; do\n    case \"$d\" in */ncurses/*) ;; *) NLD=\"${NLD:+$NLD:}$d\" ;; esac\ndone\nIFS=\"$OLDIFS\"\nexport LD_LIBRARY_PATH=\"$NLD\"\nexport CFLAGS=\"-O2 -std=gnu17 -Wno-error=incompatible-pointer-types\"\nrm -rf cpio-2.15\ntar xjf cpio-2.15.tar.bz2\ncd cpio-2.15\n./configure --prefix=/usr --libdir=/usr/lib --disable-nls\nmake -j8\nif make check > \"$OLDPWD/cpio-check.log\" 2>&1; then echo \"CPIO make check PASSED\"; tail -20 \"$OLDPWD/cpio-check.log\"; else rc=$?; tail -100 \"$OLDPWD/cpio-check.log\"; exit $rc; fi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C cpio-2.15 DESTDIR=\"$PKGDIR\" install\n"

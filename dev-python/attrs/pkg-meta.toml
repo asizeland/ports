@@ -1,0 +1,19 @@
+name = "attrs"
+version = "26.2.0"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/92/bc/6d77147126e7a81d55e070bd81afc89fdfaf515864afa20c1c63c4b9188b/attrs-26.2.0-py3-none-any.whl"
+sha256 = "8ce5fc34601b12750c76ec11f80e940ae90a292b2f881d7f20a2a5a7a6a5f410"
+filename = "attrs-26.2.0-py3-none-any.whl"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\nPYP=\"$(for d in /pkg/deps/*/usr/lib/python3*/site-packages; do [ -d \"$d\" ] && printf '%s:' \"$d\"; done)\"\nWHL=$(ls *.whl)\nPYVER=$(/pkg/deps/python3/usr/bin/python3 -c \"import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')\")\nmkdir -p \"$SCRATCH/stage\"\n/pkg/deps/python3/usr/bin/python3 -m zipfile -e \"$WHL\" \"$SCRATCH/stage\"\nexport PYTHONPATH=\"$SCRATCH/stage:$PYP\"\n/pkg/deps/python3/usr/bin/python3 - <<'PYCK'\nimport attr, attrs\n@attr.s\nclass A(object):\n    x = attr.ib()\nassert A(7).x == 7\nprint(\"attrs/attr import and attr.s check OK\")\nPYCK\n"
+install = "SCRATCH=\"$PWD\"\nPYVER=$(/pkg/deps/python3/usr/bin/python3 -c \"import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')\")\nSITE=\"$PKGDIR/usr/lib/python$PYVER/site-packages\"\nmkdir -p \"$SITE\"\ncp -a \"$SCRATCH/stage/.\" \"$SITE/\"\n"

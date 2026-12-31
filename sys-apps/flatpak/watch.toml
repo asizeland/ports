@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://github.com/flatpak/flatpak/releases/download/1.18.6/"
+regex = 'flatpak\-([0-9]+(?:\.[0-9]+)*)\.tar\.xz'
+stable_regex = '^[0-9]+(\.[0-9]+)*$'
+url_template = "https://github.com/flatpak/flatpak/releases/download/{version}/flatpak-{version}.tar.xz"

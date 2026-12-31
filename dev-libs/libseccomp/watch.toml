@@ -1,0 +1,5 @@
+type = "release-regex"
+url = "https://github.com/seccomp/libseccomp/releases/download/v2.6.2/"
+regex = 'libseccomp\-([0-9]+(?:\.[0-9]+)*)\.tar\.gz'
+stable_regex = '^[0-9]+(\.[0-9]+)*$'
+url_template = "https://github.com/seccomp/libseccomp/releases/download/v{version}/libseccomp-{version}.tar.gz"

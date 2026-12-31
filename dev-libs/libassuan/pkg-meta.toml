@@ -1,0 +1,20 @@
+name = "libassuan"
+version = "3.0.2"
+category = "dev-libs"
+
+[dependencies]
+link = ["glibc", "libgpg-error"]
+runtime = ["glibc", "libgpg-error"]
+build = ["libgpg-error", "make", "pkgconf"]
+
+[[source]]
+url = "https://gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2"
+filename = "libassuan-3.0.2.tar.bz2"
+sha256 = "d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "for d in /pkg/deps/*/usr/bin; do\n    if [ -d \"$d\" ]; then PATH=\"$PATH:$d\"; fi\ndone\nexport PATH\nPCP=\"\"\nfor d in /pkg/deps/*/usr/lib/pkgconfig /pkg/deps/*/usr/share/pkgconfig; do\n    if [ -d \"$d\" ]; then PCP=\"${PCP:+$PCP:}$d\"; fi\ndone\nexport PKG_CONFIG_PATH=\"$PCP${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}\"\nexport CPPFLAGS=\"${CPPFLAGS:-} -I/pkg/deps/glib/usr/include/glib-2.0 -I/pkg/deps/glib/usr/lib/glib-2.0/include\"\nSCRATCH=\"$PWD\"\ntar xjf libassuan-3.0.2.tar.bz2\ncd libassuan-3.0.2\n./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-doc \\\n    --with-libgpg-error-prefix=/pkg/deps/libgpg-error/usr\nmake -j8\nif make -j4 check > \"$SCRATCH/assuan-check.log\" 2>&1; then\n    echo \"LIBASSUAN make check PASSED\"\n    tail -20 \"$SCRATCH/assuan-check.log\"\nelse\n    rc=$?\n    tail -120 \"$SCRATCH/assuan-check.log\"\n    exit $rc\nfi\n"
+install = "export PATH=\"/pkg/deps/make/usr/bin:$PATH\"\nmake -C libassuan-3.0.2 DESTDIR=\"$PKGDIR\" install\nrm -f \"$PKGDIR\"/usr/lib/*.la\n"

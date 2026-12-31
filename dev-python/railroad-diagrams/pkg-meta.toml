@@ -1,0 +1,19 @@
+name = "railroad-diagrams"
+version = "3.0.1"
+category = "dev-python"
+
+[dependencies]
+runtime = ["python3"]
+build = ["python3"]
+
+[[source]]
+url = "https://files.pythonhosted.org/packages/3a/08/25c49a573ff9c482cc7bc48574440170a6a9ad5562de5c50db8887ecfece/railroad-diagrams-3.0.1.tar.gz"
+sha256 = "a91332bac900cb3c367331fa9b699f0897bcf86b7264f65458675df430d04ce3"
+filename = "railroad-diagrams-3.0.1.tar.gz"
+
+[build]
+system = "custom"
+
+[scripts]
+build = "SCRATCH=\"$PWD\"\ntar xzf railroad-diagrams-3.0.1.tar.gz\ncd railroad-diagrams-3.0.1\nPYTHONPATH=\"$PWD\" /pkg/deps/python3/usr/bin/python3 - <<'PYCK'\nimport io\nimport railroad\nd = railroad.Diagram(railroad.Sequence(\"alpha\", \"beta\"))\nbuf = io.StringIO()\nd.writeStandalone(buf.write)\ns = buf.getvalue()\nassert \"<svg\" in s and len(s) > 500\nprint(\"railroad-diagrams standalone SVG render OK, bytes:\", len(s))\nPYCK\n"
+install = "SCRATCH=\"$PWD\"\nPYVER=$(/pkg/deps/python3/usr/bin/python3 -c \"import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')\")\nSITE=\"$PKGDIR/usr/lib/python$PYVER/site-packages\"\nmkdir -p \"$SITE\"\ncp \"$SCRATCH/railroad-diagrams-3.0.1/railroad.py\" \"$SITE/railroad.py\"\n"
